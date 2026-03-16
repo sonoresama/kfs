@@ -1,4 +1,4 @@
-#include "../inc/kernel.h"
+#include <inc/kernel.h>
 
 /*Util functions in asm that check value in a specific port*/
 static inline uint8_t	inb(uint16_t port) {

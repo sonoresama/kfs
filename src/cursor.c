@@ -1,4 +1,4 @@
-#include "../inc/kernel.h"
+#include <inc/kernel.h>
 
 static inline uint8_t	outb(uint16_t port, uint8_t value) {
 	__asm__ volatile (

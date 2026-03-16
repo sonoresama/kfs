@@ -1,4 +1,4 @@
-#include "../inc/kernel.h"
+#include <inc/kernel.h>
 
 struct	s_vga vga;
 

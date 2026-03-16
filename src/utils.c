@@ -1,4 +1,4 @@
-#include "../inc/kernel.h"
+#include <inc/kernel.h>
 
 uint16_t	get_v_buffer_pos() {
 	return vga.v_buffer_xpos + vga.v_buffer_ypos * VGA_COLUMNS;

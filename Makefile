@@ -14,9 +14,9 @@ CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g
 
 SRC_DIR = src/
 
-SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c
+SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c
 
-INC = inc/
+INC = -I./
 
 OBJ_DIR = obj/
 
@@ -50,7 +50,7 @@ $(ASM_OBJ): $(ASM_SRC)
 $(OBJ_DIR)%.o: $(SRC_DIR)%.c 
 	echo "--- COMPILING C CODE"
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -I $(INC) $< -o $@
+	$(CC) $(CFLAGS) $(INC) $< -o $@
 
 clean:
 	@rm -rf $(ASM_OBJ) $(OBJS) iso/boot/$(BIN)
