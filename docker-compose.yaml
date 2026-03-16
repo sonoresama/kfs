@@ -1,0 +1,10 @@
+name: kfs-1
+
+services:
+  grub:
+    image: debian:latest
+    container_name: kfs-grub
+    volumes:
+      - .:/usr/src
+    command: ["utils/setup.sh"]
+    working_dir: "/usr/src"
