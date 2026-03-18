@@ -1,44 +1,62 @@
 #include <inc/kernel.h>
-#include <stdarg.h>
-#include <stdio.h>
 
-#define	KERN_SOH			"\001"
-#define	KERN_EMERGE			"0"
-#define	KERN_ALERT			"1"
-#define	KERN_CRIT			"2"
-#define	KERN_ERR			"3"
-#define	KERN_WARNING		"4"
-#define	KERN_NOTICE			"5"
-#define	KERN_INFO			"6"
-#define	KERN_DEFAULT		""
-#define	KERN_CONT			"c"
-/*#define	KERN_DEBUG		"7"*/
 
-#define pr_fmt(fmt) 		fmt
-#define pr_emerg(fmt, ...)	printk(KERN_EMERGE pr_fmt(fmt), ##__VA_ARGS_)
-#define pr_alert(fmt, ...)	printk(KERN_ALERT pr_fmt(fmt), ##__VA_ARGS_)
-#define pr_crit(fmt, ...)	printk(KERN_CRIT pr_fmt(fmt), ##__VA_ARGS_)
-#define pr_err(fmt, ...)	printk(KERN_ERR pr_fmt(fmt), ##__VA_ARGS_)
-#define pr_warn(fmt, ...)	printk(KERN_WARNING pr_fmt(fmt), ##__VA_ARGS_)
-#define pr_notice(fmt, ...)	printk(KERN_NOTICE pr_fmt(fmt), ##__VA_ARGS_)
-#define pr_info(fmt, ...)	printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS_)
-#define pr_cont(fmt, ...)	printk(KERN_CONT pr_fmt(fmt), ##__VA_ARGS_)
+static int	count = 0;
 
-#define LOG_LEVEL			4
+int	print_arg(va_list *arg, char c) {
+	switch (c) {
+		case 'd':
+			count += put_nbr(va_arg(*arg, int));
+			break;
+		case 'i':
+			count += put_nbr(va_arg(*arg, int));
+			break;
+		case 's':
+			count += put_str(va_arg(*arg, char *));
+			break;
+		case 'c':
+			count += put_char(va_arg(*arg, char));
+			break;
+		case 'x':
+			count += put_nbr_hexa(va_arg(*arg, int), "0123456789abcdef");
+			break;
+		case 'X':
+			count += put_nbr_hexa(va_arg(*arg, int), "0123456789ABCDEF");
+			break;
+		case 'u':
+			count += put_unsigned_nbr(va_arg(*arg, unsigned int));
+			break;
+		case 'p':
+			count += put_adress(va_arg(*arg, void *));
+			break;
+	}
+}
+
+int	get_log_level(char *fmt) {
+	if ( fmt[0] == 1 && fmt[1] ) /*Checking if there is the soh character*/
+		return fmt[1] - '0';
+	else
+		return -1;
+}
 
 int	printk(const char *fmt, ...) {
 	va_list	arg;
+	int	i;
 
+	int	log_level = get_log_level(fmt);
+	if (log_level == -1)
+		i = 0;
+	else if (log_level > CURRENT_LOG_LEVEL)
+		return -1;
+	else
+		i = 2;
 	va_start(arg, fmt);
-	for(int i = 0; fmt[i]; i++) {
-		if (fmt[i] == 'o')
-			printf("%s", va_arg(arg, char *));
+	for(; fmt[i]; i++) {
+		if (fmt[i] == '%')
+			print_arg(&arg, fmt[++i]);
+		else
+			count += put_char(fmt[i]);
 	}
 	va_end(arg);
-	printf("\n");
-	return 0;
-}
-
-int	main(void) {
-	printf("%s\n", TEST "coucou");
+	return count;
 }

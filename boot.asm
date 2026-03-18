@@ -44,7 +44,8 @@ _start:
 	mov esp, stack_top
 
 	extern	kernel_main
-	mov		dword edi, ebx
+	push	ebx			;multiboot structure
+	push	eax			;magic number
 	call	kernel_main
 	cli
 .hang:	hlt

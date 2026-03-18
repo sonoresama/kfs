@@ -65,7 +65,7 @@ void	new_line(int arg) {
 	}
 	/*To distinguish between '\n' and when the line is too long --> a revoir ?*/
 	if (!arg) {
-		put_str(PROMPT, vga.window->attr);
+		put_str(PROMPT);
 		vga.window->start_line = get_v_buffer_pos();
 	}
 }
@@ -106,7 +106,7 @@ void	insert_char(uint8_t c) {
 		vga.v_buffer[eof] = vga.v_buffer[eof - 1];
 		vga.window->w_buffer[eof + offset] = vga.window->w_buffer[eof + offset - 1];
 	}
-	put_char(c, vga.window->attr);
+	put_char(c);
 }
 
 void	scroll_down() {
@@ -140,7 +140,7 @@ void	init_window(void) {
 	for (int i = 0; i < 3; i++) {
 		windows[i].start_line = HEADER_SIZE * VGA_COLUMNS + strlen(PROMPT);
 		load_window(i);
-		put_str(PROMPT, windows[i].attr);
+		put_str(PROMPT);
 	}
 	vga.vim_mode = VIM_INSERT;
 	load_window(0);

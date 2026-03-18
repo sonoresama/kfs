@@ -16,43 +16,89 @@ size_t	strlen(char* str) {
 	return i;
 }
 
-void	put_char(char c, char attr) {
+void	write(char *str, size_t len) {
 	uint16_t	w_pos = get_w_buffer_pos();
 	uint16_t	v_pos = get_v_buffer_pos();
-	vga.window->w_buffer[w_pos] = __vga_entry__(c, attr);
-	if (c == '\n' || c == '\r') {
-		new_line(0);
+	for (size_t i = 0; i < len; i++) {
+		vga.window->w_buffer[w_pos + i] = __vga_entry__(str[i], vga.window->attr);
+		//Still ring buffer writing to implement
+		if (str[i] == '\n' || str[i] == '\r') {
+			new_line(0);
+		}
+		else if (vga.v_buffer_xpos == VGA_COLUMNS - 1) {
+			new_line(1);
+		}
+		else {
+			vga.v_buffer[v_pos + i] = __vga_entry__(str[i], vga.window->attr);
+			vga.v_buffer_xpos++;
+		}
 	}
-	else if (vga.v_buffer_xpos == VGA_COLUMNS - 1) {
-		new_line(1);
-	}
-
-	else {
-		vga.v_buffer[v_pos] = __vga_entry__(c, attr);
-		vga.v_buffer_xpos++;
-	}
-	cursor_update(); /*This might be changed for optimization*/
+	cursor_update();
 }
 
-void	put_str(char* str, char attr) {
-	for (size_t i = 0; i < strlen(str); i++) {
-		put_char(str[i], attr);
-	}
+size_t	put_char(char c) {
+	write(&c, 1);
+	return 1;
 }
 
-void	put_nbr(int n, char attr)
+size_t	put_str(char* str) {
+	write(str, strlen(str));
+	return strlen(str);
+}
+
+size_t	put_nbr(int n)
 {
+	size_t count = 0;
 	if (n == -2147483648)
 	{
-		put_str("-2147483648", attr);
-		return ;
+		put_str("-2147483648");
+		return 11;
 	}
 	if (n < 0)
 	{
 		n = -n;
-		put_char('-', attr);
+		count += put_char('-');
 	}
 	if (n / 10)
-		put_nbr(n / 10, attr);
-	put_char(n % 10 + '0', attr);
+		count += put_nbr(n / 10);
+	return put_char(n % 10 + '0') + count;
+}
+
+size_t	put_unsigned_nbr(unsigned int nbr)
+{
+	size_t	count = 0;
+	if (nbr / 10)
+		count += put_unsigned_nbr(nbr / 10);
+	return put_char(nbr % 10 + '0') + count;
+}
+
+size_t	put_nbr_hexa(unsigned int n, char *base)
+{
+	size_t	count = 0;
+	if (n / 16)
+		count += put_nbr_hexa(n / 16, base);
+	return put_char(base[n % 16]) + count;
+}
+
+static size_t	put_nbr_hexa_ul(unsigned long n, char *base)
+{
+	if (n / 16)
+		put_nbr_hexa_ul(n / 16, base);
+	put_char(base[n % 16]);
+}
+
+size_t	put_adress(void *ptr)
+{
+	unsigned long	adress;
+	size_t			count = 0;
+
+	if (ptr)
+	{
+		adress = (unsigned long)ptr;
+		count += put_str("0x");
+		count += put_nbr_hexa_ul(adress, "0123456789abcdef");
+	}
+	else
+		count += put_str("(nil)");
+	return count;
 }

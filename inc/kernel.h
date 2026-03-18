@@ -4,6 +4,7 @@
 # include <stdint.h>
 # include <stddef.h>
 # include <stdbool.h>
+# include <stdarg.h>
 
 	/*DEFINES*/
 //VGA parameters
@@ -54,6 +55,31 @@
 # define VIM_INSERT				0
 # define VIM_NORMAL				1
 
+//printk log management
+# define	KERN_SOH			"\001"
+# define	KERN_EMERGE			KERN_SOH "0"
+# define	KERN_ALERT			KERN_SOH "1"
+# define	KERN_CRIT			KERN_SOH "2"
+# define	KERN_ERR			KERN_SOH "3"
+# define	KERN_WARNING		KERN_SOH "4"
+# define	KERN_NOTICE			KERN_SOH "5"
+# define	KERN_INFO			KERN_SOH "6"
+# define	KERN_DEFAULT		KERN_SOH ""
+# define	KERN_CONT			KERN_SOH "c"
+/*# define	KERN_DEBUG		"7"*/
+
+# define pr_fmt(fmt) 			fmt
+# define pr_emerg(fmt, ...)		printk(KERN_EMERGE pr_fmt(fmt), __VA_ARGS__)
+# define pr_alert(fmt, ...)		printk(KERN_ALERT pr_fmt(fmt), __VA_ARGS__)
+# define pr_crit(fmt, ...)		printk(KERN_CRIT pr_fmt(fmt), __VA_ARGS__)
+# define pr_err(fmt, ...)		printk(KERN_ERR pr_fmt(fmt), __VA_ARGS__)
+# define pr_warn(fmt, ...)		printk(KERN_WARNING pr_fmt(fmt), __VA_ARGS__)
+# define pr_notice(fmt, ...)	printk(KERN_NOTICE pr_fmt(fmt), __VA_ARGS__)
+# define pr_info(fmt, ...)		printk(KERN_INFO pr_fmt(fmt), __VA_ARGS__)
+# define pr_cont(fmt, ...)		printk(KERN_CONT pr_fmt(fmt), __VA_ARGS__)
+
+# define CURRENT_LOG_LEVEL		4
+# define RING_BUFFER_SIZE		8192
 
 	/*STRUCTURES*/
 struct s_window {
@@ -65,6 +91,7 @@ struct s_window {
 	int					max_offset;
 	int					num;
 	uint16_t			start_line;
+	//char				ring_buffer[RING_BUFFER_SIZE];
 };
 
 struct s_vga {
@@ -79,7 +106,7 @@ extern struct s_vga vga; /*This is the global variable that will be used in the 
 
 	/*FUNCTIONS*/
 //kernel_main.c
-void		kernel_main(unsigned int magic, unsigned int* multiboot);
+void		kernel_main(uint32_t magic, unsigned int *multiboot);
 
 //window.c
 void		load_window(int	num);
@@ -96,9 +123,14 @@ size_t		strlen(char* str);
 uint16_t	get_v_buffer_pos();
 uint16_t	get_w_buffer_pos();
 uint16_t 	get_end_of_line();
-void		put_char(char c, char attr);
-void		put_str(char* str, char attr);
-void		put_nbr(int n, char attr);
+size_t		put_char(char c);
+size_t		put_str(char* str);
+size_t		put_nbr(int n);
+size_t		put_unsigned_nbr(unsigned int nbr);
+size_t		put_nbr_hexa(unsigned int n, char *base);
+size_t		put_adress(void *ptr);
+void		write(char *str, size_t len);
+int			printk(const char *fmt, ...);
 
 //cursos.c
 void		cursor_update ();
