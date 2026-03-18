@@ -10,8 +10,11 @@ static struct s_window		windows[3] = {
 };
 
 void	print_header(char *str, char attr) {
-	for (int i = 0; i < VGA_COLUMNS; i++) {
-		if (i < strlen(str))
+	size_t	header_length;
+
+	header_length = strlen(str);
+	for (size_t i = 0; i < VGA_COLUMNS; i++) {
+		if (i < header_length)
 			vga.v_buffer[i] = __vga_entry__(str[i], attr);
 		else
 			vga.v_buffer[i] = __vga_entry__(' ', attr);

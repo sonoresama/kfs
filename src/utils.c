@@ -82,9 +82,12 @@ size_t	put_nbr_hexa(unsigned int n, char *base)
 
 static size_t	put_nbr_hexa_ul(unsigned long n, char *base)
 {
+	size_t	local_size;
+
+	local_size = 0;
 	if (n / 16)
-		put_nbr_hexa_ul(n / 16, base);
-	put_char(base[n % 16]);
+		local_size += put_nbr_hexa_ul(n / 16, base);
+	return local_size + put_char(base[n % 16]);
 }
 
 size_t	put_adress(void *ptr)

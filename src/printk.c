@@ -15,7 +15,7 @@ int	print_arg(va_list *arg, char c) {
 			count += put_str(va_arg(*arg, char *));
 			break;
 		case 'c':
-			count += put_char(va_arg(*arg, char));
+			count += put_char(va_arg(*arg, int));
 			break;
 		case 'x':
 			count += put_nbr_hexa(va_arg(*arg, int), "0123456789abcdef");
@@ -30,9 +30,10 @@ int	print_arg(va_list *arg, char c) {
 			count += put_adress(va_arg(*arg, void *));
 			break;
 	}
+	return count;
 }
 
-int	get_log_level(char *fmt) {
+int	get_log_level(const char *fmt) {
 	if ( fmt[0] == 1 && fmt[1] ) /*Checking if there is the soh character*/
 		return fmt[1] - '0';
 	else
