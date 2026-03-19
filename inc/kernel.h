@@ -6,6 +6,8 @@
 # include <stdbool.h>
 # include <stdarg.h>
 
+#include <inc/multiboot.h>
+
 	/*DEFINES*/
 //VGA parameters
 # define VGA_BUFFER				0xB8000
@@ -51,7 +53,7 @@
 //Window parameters
 # define PROMPT					">> "
 # define HEADER_SIZE			1 /*Size of the window header*/
-# define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 2
+# define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 4
 # define VIM_INSERT				0
 # define VIM_NORMAL				1
 
@@ -106,7 +108,8 @@ extern struct s_vga vga; /*This is the global variable that will be used in the 
 
 	/*FUNCTIONS*/
 //kernel_main.c
-void		kernel_main(uint32_t magic, unsigned int *multiboot);
+//void		kernel_main(uint32_t magic, unsigned int *multiboot);
+void		kernel_main(uint32_t magic, multiboot_info_t *multiboot);
 
 //window.c
 void		load_window(int	num);
