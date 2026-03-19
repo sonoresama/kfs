@@ -40,14 +40,33 @@ stack_top:
 ; Declare _start as a function symbol with the given symbol size.
 section .text
 global _start:function (_start.end - _start)
+global load_gdt
+
 _start:
 	mov esp, stack_top
 
-	extern	kernel_main
-	push	ebx			;multiboot structure
-	push	eax			;magic number
+	extern	kernel_main			;void	kernel_main(uint32_t magic, unsigned int *multiboot)
+	push	ebx					;multiboot structure
+	push	eax					;magic number
 	call	kernel_main
 	cli
 .hang:	hlt
 	jmp .hang
 .end:
+
+load_gdt:
+	mov		eax, [esp + 4]		;get the gdtr pointer in the argument list
+	lgdt	[eax]
+
+	mov  ax, 0x10
+    mov  ds, ax
+    mov  es, ax
+    mov  fs, ax
+    mov  gs, ax
+    mov  ss, ax
+
+    jmp  0x08:.reload_cs		;far jump to load CS
+
+.reload_cs:
+    ret
+
