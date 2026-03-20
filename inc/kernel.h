@@ -108,8 +108,10 @@ extern struct s_vga vga; /*This is the global variable that will be used in the 
 
 	/*FUNCTIONS*/
 //kernel_main.c
-//void		kernel_main(uint32_t magic, unsigned int *multiboot);
-void		kernel_main(uint32_t magic, multiboot_info_t *multiboot);
+void		kernel_main(multiboot_info_t *multiboot);
+
+//gdt.c
+uint32_t	init_gdt(multiboot_info_t *multiboot);
 
 //window.c
 void		load_window(int	num);

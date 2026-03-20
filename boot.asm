@@ -13,10 +13,10 @@ CHECKSUM 	equ -(MAGIC + MBFLAGS) 					; checksum of above, to prove we are multi
 ; 32-bit boundary. The signature is in its own section so the header can be
 ; forced to be within the first 8 KiB of the kernel file.
 section .multiboot
-align 4
-	dd MAGIC
-	dd MBFLAGS
-	dd CHECKSUM
+	align 4
+		dd MAGIC
+		dd MBFLAGS
+		dd CHECKSUM
 
 ; The multiboot standard does not define the value of the stack pointer register
 ; (esp) and it is up to the kernel to provide a stack. This allocates room for a
@@ -29,10 +29,11 @@ align 4
 ; stack is properly aligned and failure to align the stack will result in
 ; undefined behavior.
 section .bss
-align 16
-stack_bottom:
-resb 16384 ; 16 KiB is reserved for stack
-stack_top:
+	align 16
+		stack_bottom:	resb 16384 ; 16 KiB is reserved for stack
+		stack_top:
+		_multiboot_info:	resd	1
+
 
 ; The linker script specifies _start as the entry point to the kernel and the
 ; bootloader will jump to this position once the kernel has been loaded. It
@@ -45,28 +46,48 @@ global load_gdt
 _start:
 	mov esp, stack_top
 
-	extern	kernel_main			;void	kernel_main(uint32_t magic, unsigned int *multiboot)
-	push	ebx					;multiboot structure
-	push	eax					;magic number
-	call	kernel_main
-	cli
+	extern	kernel_main				;void	kernel_main(uint32_t magic, unsigned int *multiboot)
+	extern	init_gdt
+
+	mov		[_multiboot_info], ebx	;storing multiboot_structure
+	push	ebx
+	call	init_gdt				;return the new stack top in eax
+
+	add		esp, 8					;clean stack
+
+    mov		cx, 0x18				;setup new stack segment
+    mov		ss, cx
+    mov		esp, eax				; switch to new stack
+
+	mov		ebx, [_multiboot_info]
+	push	ebx
+	call	kernel_main				;void	kernel_main(multiboot_info_t *multiboot)
+	cli 	
+									
 .hang:	hlt
 	jmp .hang
 .end:
 
+;This function will be moved to another appropriate file
 load_gdt:
-	mov		eax, [esp + 4]		;get the gdtr pointer in the argument list
+	mov		eax, [esp + 4]			;get the gdtr pointer in the argument list
 	lgdt	[eax]
 
-	mov  ax, 0x10
-    mov  ds, ax
-    mov  es, ax
-    mov  fs, ax
-    mov  gs, ax
-    mov  ss, ax
+	mov		ax, 0x10
+    mov		ds, ax
+    mov		es, ax
+    mov		fs, ax
+    mov		gs, ax
 
-    jmp  0x08:.reload_cs		;far jump to load CS
+    ;mov		ecx, [esp]			; ebx = return address back to gdt_init
 
+    call	.get_eip
 .reload_cs:
-    ret
+    ;push	ecx						; put the saved return address on the new stack
+    ret								; returns correctly to gdt_init
 
+.get_eip:
+    pop		eax
+    push	dword 0x08
+    push	eax
+    retf

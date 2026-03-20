@@ -10,11 +10,11 @@ ASM_OBJ = boot.o
 CC = /home/eorer/opt/cross/bin/i386-elf-gcc
 #CC = /home/tito/opt/cross/bin/i386-elf-gcc
 
-CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g
+CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-pointer
 
 SRC_DIR = src/
 
-SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c
+SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c
 
 INC = -I./
 
@@ -26,6 +26,8 @@ BIN = kernel.bin
 
 LFLAGS = -T utils/linker.ld -nostdlib -nodefaultlibs
 
+KERNEL_BIN = ./iso/boot/kernel.bin
+
 NAME = kernel.iso
 
 
@@ -33,7 +35,15 @@ NAME = kernel.iso
 all: run
 
 run: $(NAME)
-	qemu-system-i386 -cdrom $(NAME)
+	qemu-system-i386 -cdrom $(NAME) -no-reboot 
+
+debug: $(NAME)
+	qemu-system-i386 -cdrom $(NAME) -s -S -no-reboot &
+	gdb $(KERNEL_BIN) \
+		-ex "target remote localhost:1234" \
+	    -ex "set architecture i386" \
+	    -ex "break load_gdt" \
+	    -ex "continue"
 
 $(NAME): $(BIN)
 	mv $(BIN) iso/boot/
