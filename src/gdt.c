@@ -106,8 +106,7 @@ uint32_t	init_gdt(multiboot_info_t *multiboot) {
 
 		//Setting up stack boundaries from the available memory given by multiboot
 	uint32_t	stack_top = (uint32_t)mmap->addr_low + (uint32_t)mmap->len_low - 1;
-	/*uint32_t	stack_limit = stack_top - STACK_SIZE - 1;*/
-	uint32_t	stack_limit = STACK_LIMIT;
+	uint32_t	stack_limit = stack_top - STACK_SIZE - 1;
 
 	set_gdt_entry(0, 0, 0, 0, 0);
 	set_gdt_entry(1, 0, 0xFFFFF, ACCESS_KERNEL_CODE, DEFAULT_FLAGS);
@@ -120,7 +119,6 @@ uint32_t	init_gdt(multiboot_info_t *multiboot) {
 	gdtr.limit		= (sizeof(t_descriptor) * GDT_ENTRIES) - 1;
 	gdtr.address	= GDT_ADDRESS;
 
-	printk("stack top : %p\n", stack_top);
 	load_gdt(&gdtr);
-	return	STACK_TOP;
+	return	stack_top;
 }

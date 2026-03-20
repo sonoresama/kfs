@@ -165,6 +165,8 @@ void	handle_keyboard() {
 					extended_byte = true;
 					break;
 				default:
+					if (key > 128)
+						break;
 					uint8_t	c = (extended_byte)
 						? scancode_to_ascii_extended[key]
 						: scancode_to_ascii_basic[key];
