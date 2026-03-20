@@ -5,6 +5,7 @@ struct	s_vga vga;
 extern uint32_t	kernel_code_end;
 
 void	kernel_main(multiboot_info_t *multiboot) {
+	(void)multiboot;
 	init_window();
 
 	int	a;
