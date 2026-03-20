@@ -2,8 +2,15 @@
 
 struct	s_vga vga;
 
-void	kernel_main(uint32_t magic, unsigned int *multiboot) {
-	(void) magic; (void) multiboot;
+extern uint32_t	kernel_code_end;
+
+void	kernel_main(multiboot_info_t *multiboot) {
 	init_window();
+
+	int	a;
+	printk("stack a : %p\n", &a);
+	printk("data vga : %p\n", &vga);
+	printk("kernel code end : %p\n", &kernel_code_end);
+
 	handle_keyboard();
 }
