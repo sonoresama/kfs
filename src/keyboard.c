@@ -147,10 +147,10 @@ void	handle_extended_input(uint8_t c) {
 
 /*Main loop that polls constantly the pc_status_port to check for keyboard input*/
 void	handle_keyboard() {
-	char scancode_to_ascii_basic[128] = {0};
+	char scancode_to_ascii_basic[216] = {0};
 	init_ascii_basic(scancode_to_ascii_basic);
 
-	char scancode_to_ascii_extended[128] = {0};
+	char scancode_to_ascii_extended[216] = {0};
 	init_ascii_extended(scancode_to_ascii_extended);
 
 	uint8_t	status;
@@ -165,6 +165,11 @@ void	handle_keyboard() {
 					extended_byte = true;
 					break;
 				default:
+					if (key > 216)
+					{
+						extended_byte = false;
+						break;
+					}
 					uint8_t	c = (extended_byte)
 						? scancode_to_ascii_extended[key]
 						: scancode_to_ascii_basic[key];
