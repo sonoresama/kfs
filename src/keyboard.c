@@ -165,7 +165,7 @@ void	handle_keyboard() {
 					extended_byte = true;
 					break;
 				default:
-					if (key > 216)
+					if (key > 215)
 					{
 						extended_byte = false;
 						break;
