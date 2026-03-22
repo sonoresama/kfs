@@ -131,6 +131,9 @@ void	handle_basic_input(uint8_t c) {
 				break;
 			case '\t':
 				break;
+			case '\n':
+				execute_command();
+				break;
 			default:
 				if (vga.v_buffer_ypos >= VGA_ROWS - 1 && vga.window->max_offset >= VGA_ROWS && vga.window->max_offset == vga.window->offset) {
 					break;

@@ -75,10 +75,35 @@ void	new_line(int arg) {
 
 uint16_t	get_end_of_line() {
 	uint16_t i = get_v_buffer_pos();
-	while (__get_char__(vga.v_buffer[i]) != 0 && __get_char__(vga.v_buffer[i]) != '\n') {
+	while (i < WINDOW_BUFFER_SIZE && __get_char__(vga.v_buffer[i]) != 0 && __get_char__(vga.v_buffer[i]) != '\n') {
 		i++;
 	}
 	return i;
+}
+
+/**
+ * This function will need to be refactor when the user could type '>> ' by itself.
+ * 
+ * Step 0 = nothing
+ * Step 1 = ' '
+ * Step 2 = '> '
+ * Step 3 = '>> '
+ */
+uint16_t	get_start_of_line() {
+	uint16_t	i = get_v_buffer_pos();
+	char		step = 1;
+
+	while (i > 0) {
+		if ((!step && __get_char__(vga.v_buffer[i]) == ' ')
+			|| (step && __get_char__(vga.v_buffer[i]) == '>')) {
+			step++;
+		} else
+			step = 0;
+		if (step >= 3)
+			break;
+		i--;
+	}
+	return i + step;
 }
 
 void	delete_char() {

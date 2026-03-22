@@ -14,7 +14,7 @@ CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-p
 
 SRC_DIR = src/
 
-SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c
+SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c
 
 INC = -I./
 

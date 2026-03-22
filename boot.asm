@@ -42,6 +42,7 @@ section .bss
 section .text
 global _start:function (_start.end - _start)
 global load_gdt
+global reboot
 
 _start:
 	mov esp, stack_top
@@ -64,9 +65,14 @@ _start:
 	call	kernel_main				;void	kernel_main(multiboot_info_t *multiboot)
 	cli 	
 									
-.hang:	hlt
+.hang:
+	hlt
 	jmp .hang
 .end:
+
+reboot:
+	; far jump to trigger triple fault
+	JMP 0xFFFF:0
 
 ;This function will be moved to another appropriate file
 load_gdt:
