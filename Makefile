@@ -35,7 +35,7 @@ NAME = kernel.iso
 all: run
 
 run: $(NAME)
-	qemu-system-i386 -cdrom $(NAME) -no-reboot 
+	qemu-system-i386 -cdrom $(NAME)
 
 debug: $(NAME)
 	qemu-system-i386 -cdrom $(NAME) -s -S -no-reboot &
@@ -46,7 +46,7 @@ debug: $(NAME)
 	    -ex "continue"
 
 $(NAME): $(BIN)
-	mv $(BIN) iso/boot/
+	cp $(BIN) iso/boot/
 	docker compose up
 
 $(BIN): $(OBJS) $(ASM_OBJ)
@@ -63,7 +63,7 @@ $(OBJ_DIR)%.o: $(SRC_DIR)%.c
 	$(CC) $(CFLAGS) $(INC) $< -o $@
 
 clean:
-	@rm -rf $(ASM_OBJ) $(OBJS) iso/boot/$(BIN)
+	@rm -rf $(ASM_OBJ) $(OBJS) iso/boot/$(BIN) $(BIN)
 	@rm -rf $(OBJ_DIR)
 
 fclean: clean
