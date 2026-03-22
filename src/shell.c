@@ -16,5 +16,7 @@ void	execute_command(void)
 		asm volatile ("hlt");
 	} else if (strncmp(readline, "reboot", 7) == 0) {
 		reboot();
+	} else {
+		printk("\nCommand not found\n");
 	}
 }
