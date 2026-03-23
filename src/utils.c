@@ -8,6 +8,12 @@ uint16_t	get_w_buffer_pos() {
 	return vga.window->cursor_xpos + VGA_COLUMNS * (vga.window->cursor_ypos + vga.window->offset);
 }
 
+size_t	min(size_t a, size_t b) {
+	if (a <= b)
+		return (a);
+	return (b);
+}
+
 size_t	strlen(char* str) {
 	size_t	i = 0;
 	while (str[i]){
@@ -34,6 +40,42 @@ void	write(char *str, size_t len) {
 		}
 	}
 	cursor_update();
+}
+
+char	strcmp(const char *str1, const char *str2)
+{
+	int	i;
+
+	i = 0;
+	while (str1[i] && str1[i] == str2[i])
+		i++;
+	return (str1[i] - str2[i]);
+}
+
+char	strncmp(const char *str1, const char *str2, size_t n)
+{
+	int	i;
+
+	i = 0;
+	while (i < n && str1[i] && str1[i] == str2[i])
+		i++;
+	if (i == n) {
+		if (i == 0)
+			return (0);
+		return (str1[i - 1] - str2[i - 1]);
+	}
+	return (str1[i] - str2[i]);
+}
+
+char	*to_string(char *output, const uint16_t *buffer, size_t length)
+{
+	size_t	i;
+
+	i = 0;
+	for (; i < length; i++) {
+		output[i] = __get_char__(buffer[i]);
+	}
+	return (output);
 }
 
 size_t	put_char(char c) {
