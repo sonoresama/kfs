@@ -1,35 +1,37 @@
-ASM_CC = nasm
-
-ASM_FLAGS = -felf32
-
-ASM_SRC = boot.asm
-
-ASM_OBJ = boot.o
-
-
+OBJ_DIR = obj/
+ 
 CC = /home/eorer/opt/cross/bin/i386-elf-gcc
-#CC = /home/tito/opt/cross/bin/i386-elf-gcc
-
+ #CC = /home/tito/opt/cross/bin/i386-elf-gcc
+  
 CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-pointer
-
-SRC_DIR = src/
-
-SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c
+   
+C_SRC_DIR = src/c/
+    
+C_SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c idt.c
+	 
+C_OBJS = $(patsubst %.c,$(OBJ_DIR)%.o,$(C_SRCS))
 
 INC = -I./
 
-OBJ_DIR = obj/
 
-OBJS = $(SRCS:%.c=$(OBJ_DIR)%.o)
+ASM_CC = nasm
+	  
+ASM_FLAGS = -felf32
+	   
+ASM_SRC_DIR = src/asm/
+	    
+ASM_SRCS = boot.asm load_gdt.asm load_idt.asm
+		 
+ASM_OBJS = $(patsubst %.asm,$(OBJ_DIR)%.o,$(ASM_SRCS))
+
 
 BIN = kernel.bin
-
+		  
 LFLAGS = -T utils/linker.ld -nostdlib -nodefaultlibs
-
+		   
 KERNEL_BIN = ./iso/boot/kernel.bin
-
+		    
 NAME = kernel.iso
-
 
 
 all: run
@@ -49,21 +51,23 @@ $(NAME): $(BIN)
 	cp $(BIN) iso/boot/
 	docker compose up
 
-$(BIN): $(OBJS) $(ASM_OBJ)
+$(BIN): $(C_OBJS) $(ASM_OBJS)
 	echo "--- LINKING OBJECTS INTO BINARIES"
-	$(CC) $(LFLAGS) -o $@ $(OBJS) $(ASM_OBJ)
+	$(CC) $(LFLAGS) -o $@ $(C_OBJS) $(ASM_OBJS)
 
-$(ASM_OBJ): $(ASM_SRC)
-	echo "--- ASSEMBLING ASM CODE"
-	$(ASM_CC) $(ASM_FLAGS) $(ASM_SRC) -o $@
+$(OBJ_DIR)%.o: $(ASM_SRC_DIR)%.asm | $(OBJ_DIR)
+	echo "--- ASSEMBLING $<"
+	$(ASM_CC) $(ASM_FLAGS) $< -o $@
 
-$(OBJ_DIR)%.o: $(SRC_DIR)%.c 
+$(OBJ_DIR)%.o: $(C_SRC_DIR)%.c | $(OBJ_DIR)
 	echo "--- COMPILING C CODE"
-	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) $(INC) $< -o $@
 
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
+
 clean:
-	@rm -rf $(ASM_OBJ) $(OBJS) iso/boot/$(BIN) $(BIN)
+	@rm -rf $(ASM_OBJS) $(C_OBJS) iso/boot/$(BIN) $(BIN)
 	@rm -rf $(OBJ_DIR)
 
 fclean: clean

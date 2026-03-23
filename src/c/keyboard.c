@@ -1,17 +1,5 @@
 #include <inc/kernel.h>
 
-/*Util functions in asm that check value in a specific port*/
-static inline uint8_t	inb(uint16_t port) {
-	uint8_t	result;
-	__asm__ volatile (
-			"inb %1, %0"
-			: "=r"(result)
-			: "Nd" (port)
-			: "memory"
-		);
-	return result;
-}
-
 void	init_ascii_basic(char* scancode_to_ascii_basic) {
 	scancode_to_ascii_basic[0x01] =  PC_ESC;
 	scancode_to_ascii_basic[0x02] =  '1';

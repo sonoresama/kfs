@@ -1,5 +1,6 @@
 #include <inc/kernel.h>
 
+/*Util functions in asm that check value in a specific port*/
 uint16_t	get_v_buffer_pos() {
 	return vga.v_buffer_xpos + vga.v_buffer_ypos * VGA_COLUMNS;
 }
@@ -36,6 +37,21 @@ void	write(char *str, size_t len) {
 		}
 	}
 	cursor_update();
+}
+
+void	*memset(void *s, int c, size_t n)
+{
+	char	*src;
+	size_t	i;
+
+	i = 0;
+	src = s;
+	while (i < n)
+	{
+		src[i] = c;
+		i++;
+	}
+	return (s);
 }
 
 char	strcmp(const char *str1, const char *str2)

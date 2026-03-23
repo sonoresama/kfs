@@ -41,7 +41,6 @@ section .bss
 ; Declare _start as a function symbol with the given symbol size.
 section .text
 global _start:function (_start.end - _start)
-global load_gdt
 global reboot
 
 _start:
@@ -72,27 +71,3 @@ _start:
 
 reboot:
 	JMP 0xFFFF:0					; far jump to trigger triple fault
-
-;This function will be moved to another appropriate file
-load_gdt:
-	mov		eax, [esp + 4]			;get the gdtr pointer in the argument list
-	lgdt	[eax]
-
-	mov		ax, 0x10
-    mov		ds, ax
-    mov		es, ax
-    mov		fs, ax
-    mov		gs, ax
-
-    ;mov		ecx, [esp]			; ebx = return address back to gdt_init
-
-    call	.get_eip
-.reload_cs:
-    ;push	ecx						; put the saved return address on the new stack
-    ret								; returns correctly to gdt_init
-
-.get_eip:							; maintain eip while reloading CS
-    pop		eax
-    push	dword 0x08
-    push	eax
-    retf

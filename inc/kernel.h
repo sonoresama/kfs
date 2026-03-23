@@ -83,7 +83,7 @@
 # define CURRENT_LOG_LEVEL		4
 # define RING_BUFFER_SIZE		8192
 
-	/*STRUCTURES*/
+	/*STRUCTURES & VARIABLES*/
 struct s_window {
 	uint16_t*			w_buffer;
 	uint16_t			cursor_xpos;
@@ -106,7 +106,7 @@ struct s_vga {
 
 extern struct s_vga vga; /*This is the global variable that will be used in the program. La variable est definie dans 'kernel_main.c'*/
 
-	/*FUNCTIONS*/
+	/*FUNCTIONS PROTOTYPE*/
 //kernel_main.c
 void		kernel_main(multiboot_info_t *multiboot);
 
@@ -137,6 +137,7 @@ size_t		put_nbr_hexa(unsigned int n, char *base);
 size_t		put_adress(void *ptr);
 size_t		min(size_t a, size_t b);
 void		write(char *str, size_t len);
+void		*memset(void *s, int c, size_t n);
 int			printk(const char *fmt, ...);
 char		strcmp(const char *str1, const char *str2);
 char		strncmp(const char *str1, const char *str2, size_t n);
@@ -158,5 +159,31 @@ void		execute_command(void);
 
 //boot.asm
 void		reboot(void);
+
+	/*INLINE FUNCTIONS*/
+static inline uint8_t	inb(uint16_t port) {
+	uint8_t	result;
+	__asm__ volatile (
+			"inb %1, %0"
+			: "=r"(result)
+			: "Nd" (port)
+			: "memory"
+		);
+	return result;
+}
+
+static inline uint8_t	outb(uint16_t port, uint8_t value) {
+	__asm__ volatile (
+			"outb %b0, %w1"
+			:
+			: "a"(value), "Nd"(port)
+			: "memory"
+		);
+}
+
+static inline void io_wait(void)
+{
+    outb(0x80, 0);
+}
 
 #endif

@@ -54,18 +54,18 @@ typedef struct __attribute__((packed)) {
 	uint8_t		access;
 	uint8_t		limit_flags;
 	uint8_t		base_high;
-} t_descriptor;
+} gdt_descriptor_t;
 
 typedef struct __attribute__((packed)) {
 	uint16_t	limit;
 	uint32_t	address;
-} t_gdtr;
+} gdtr_t;
 
-extern	void	load_gdt(t_gdtr	*gdtr);
+extern	void	load_gdt(gdtr_t	*gdtr);
 
 
-static	t_descriptor	*gdt = (t_descriptor *)GDT_ADDRESS;
-static	t_gdtr			gdtr;
+static	gdt_descriptor_t	*gdt = (gdt_descriptor_t *)GDT_ADDRESS;
+static	gdtr_t			gdtr;
 
 void	set_gdt_entry(int index, uint32_t base, uint32_t limit, uint8_t access, uint8_t flags) {
 	gdt[index].limit_low	= limit & 0x0000FFFF; 
@@ -99,9 +99,6 @@ multiboot_memory_map_t	*get_mem_available(multiboot_info_t *multiboot) {
 }
 
 uint32_t	init_gdt(multiboot_info_t *multiboot) {
-	#define STACK_TOP	0x800000
-	#define STACK_LIMIT	0x700000
-
 	multiboot_memory_map_t	*mmap = get_mem_available(multiboot);
 
 		//Setting up stack boundaries from the available memory given by multiboot
@@ -116,7 +113,7 @@ uint32_t	init_gdt(multiboot_info_t *multiboot) {
 	set_gdt_entry(5, 0, 0xFFFFF, ACCESS_USER_DATA, DEFAULT_FLAGS);
 	set_gdt_entry(6, 0, stack_limit, ACCESS_USER_STACK, STACK_FLAGS);
 
-	gdtr.limit		= (sizeof(t_descriptor) * GDT_ENTRIES) - 1;
+	gdtr.limit		= (sizeof(gdt_descriptor_t) * GDT_ENTRIES) - 1;
 	gdtr.address	= GDT_ADDRESS;
 
 	load_gdt(&gdtr);
