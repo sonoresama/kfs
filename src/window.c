@@ -59,17 +59,12 @@ void	load_window(int	num) {
 	}
 }
 
-void	new_line(int arg) {
+void	new_line() {
 	vga.v_buffer_ypos++; vga.window->cursor_ypos++;
 	vga.v_buffer_xpos = 0; vga.window->cursor_xpos = 0;
 	if (vga.v_buffer_ypos >= VGA_ROWS) {
 		vga.v_buffer_ypos--;
 		scroll_down();
-	}
-	/*To distinguish between '\n' and when the line is too long --> a revoir ?*/
-	if (!arg) {
-		put_str(PROMPT);
-		vga.window->start_line = get_v_buffer_pos();
 	}
 }
 

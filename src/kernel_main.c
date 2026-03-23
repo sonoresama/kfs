@@ -8,10 +8,10 @@ void	kernel_main(multiboot_info_t *multiboot) {
 	(void)multiboot;
 	init_window();
 
-	int	a;
-	printk("stack a : %p\n", &a);
-	printk("data vga : %p\n", &vga);
-	printk("kernel code end : %p\n", &kernel_code_end);
+	/*int	a;*/
+	/*printk("stack a : %p\n", &a);*/
+	/*printk("data vga : %p\n", &vga);*/
+	/*printk("kernel code end : %p\n", &kernel_code_end);*/
 
 	handle_keyboard();
 }

@@ -28,12 +28,8 @@ void	write(char *str, size_t len) {
 	for (size_t i = 0; i < len; i++) {
 		vga.window->w_buffer[w_pos + i] = __vga_entry__(str[i], vga.window->attr);
 		//Still ring buffer writing to implement
-		if (str[i] == '\n' || str[i] == '\r') {
-			new_line(0);
-		}
-		else if (vga.v_buffer_xpos == VGA_COLUMNS - 1) {
-			new_line(1);
-		}
+		if (str[i] == '\n' || str[i] == '\r' || vga.v_buffer_xpos == VGA_COLUMNS - 1 )
+			new_line();
 		else {
 			vga.v_buffer[v_pos + i] = __vga_entry__(str[i], vga.window->attr);
 			vga.v_buffer_xpos++;
@@ -54,7 +50,7 @@ char	strcmp(const char *str1, const char *str2)
 
 char	strncmp(const char *str1, const char *str2, size_t n)
 {
-	int	i;
+	size_t	i;
 
 	i = 0;
 	while (i < n && str1[i] && str1[i] == str2[i])

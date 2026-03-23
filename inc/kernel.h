@@ -121,7 +121,7 @@ void		insert_char(uint8_t c);
 void		delete_char();
 void		scroll_down();
 void		scroll_up();
-void		new_line(int arg);
+void		new_line();
 
 //utils.c
 size_t		strlen(char* str);
