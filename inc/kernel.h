@@ -121,21 +121,26 @@ void		insert_char(uint8_t c);
 void		delete_char();
 void		scroll_down();
 void		scroll_up();
-void		new_line(int arg);
+void		new_line();
 
 //utils.c
 size_t		strlen(char* str);
 uint16_t	get_v_buffer_pos();
 uint16_t	get_w_buffer_pos();
 uint16_t 	get_end_of_line();
+uint16_t	get_start_of_line();
 size_t		put_char(char c);
 size_t		put_str(char* str);
 size_t		put_nbr(int n);
 size_t		put_unsigned_nbr(unsigned int nbr);
 size_t		put_nbr_hexa(unsigned int n, char *base);
 size_t		put_adress(void *ptr);
+size_t		min(size_t a, size_t b);
 void		write(char *str, size_t len);
 int			printk(const char *fmt, ...);
+char		strcmp(const char *str1, const char *str2);
+char		strncmp(const char *str1, const char *str2, size_t n);
+char		*to_string(char *output, const uint16_t *buffer, size_t length);
 
 //cursos.c
 void		cursor_update ();
@@ -147,5 +152,11 @@ void		cursor_move_right();
 
 //keyboard.c
 void		handle_keyboard();
+
+//shell.c
+void		execute_command(void);
+
+//boot.asm
+void		reboot(void);
 
 #endif

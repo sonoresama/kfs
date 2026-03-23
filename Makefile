@@ -14,7 +14,7 @@ CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-p
 
 SRC_DIR = src/
 
-SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c
+SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c
 
 INC = -I./
 
@@ -35,7 +35,7 @@ NAME = kernel.iso
 all: run
 
 run: $(NAME)
-	qemu-system-i386 -cdrom $(NAME) -no-reboot 
+	qemu-system-i386 -cdrom $(NAME)
 
 debug: $(NAME)
 	qemu-system-i386 -cdrom $(NAME) -s -S -no-reboot &
@@ -46,7 +46,7 @@ debug: $(NAME)
 	    -ex "continue"
 
 $(NAME): $(BIN)
-	mv $(BIN) iso/boot/
+	cp $(BIN) iso/boot/
 	docker compose up
 
 $(BIN): $(OBJS) $(ASM_OBJ)
@@ -63,7 +63,7 @@ $(OBJ_DIR)%.o: $(SRC_DIR)%.c
 	$(CC) $(CFLAGS) $(INC) $< -o $@
 
 clean:
-	@rm -rf $(ASM_OBJ) $(OBJS) iso/boot/$(BIN)
+	@rm -rf $(ASM_OBJ) $(OBJS) iso/boot/$(BIN) $(BIN)
 	@rm -rf $(OBJ_DIR)
 
 fclean: clean

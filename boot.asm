@@ -30,7 +30,7 @@ section .multiboot
 ; undefined behavior.
 section .bss
 	align 16
-		stack_bottom:	resb 16384 ; 16 KiB is reserved for stack
+		stack_bottom:		resb	16384 ; 16 KiB is reserved for stack
 		stack_top:
 		_multiboot_info:	resd	1
 
@@ -42,6 +42,7 @@ section .bss
 section .text
 global _start:function (_start.end - _start)
 global load_gdt
+global reboot
 
 _start:
 	mov esp, stack_top
@@ -64,9 +65,13 @@ _start:
 	call	kernel_main				;void	kernel_main(multiboot_info_t *multiboot)
 	cli 	
 									
-.hang:	hlt
+.hang:
+	hlt
 	jmp .hang
 .end:
+
+reboot:
+	JMP 0xFFFF:0					; far jump to trigger triple fault
 
 ;This function will be moved to another appropriate file
 load_gdt:
@@ -86,7 +91,7 @@ load_gdt:
     ;push	ecx						; put the saved return address on the new stack
     ret								; returns correctly to gdt_init
 
-.get_eip:
+.get_eip:							; maintain eip while reloading CS
     pop		eax
     push	dword 0x08
     push	eax
