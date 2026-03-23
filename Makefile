@@ -10,7 +10,7 @@ CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-p
    
 C_SRC_DIR = src/c/
     
-C_SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c idt.c exceptions.c irq.c
+C_SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c idt.c exceptions.c irq.c string_utils.c
 	 
 C_OBJS = $(patsubst %.c,$(OBJ_DIR)%.o,$(C_SRCS))
 
