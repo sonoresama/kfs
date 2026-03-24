@@ -43,11 +43,11 @@ section .text
 global _start:function (_start.end - _start)
 global reboot
 
+extern	kernel_main				;void	kernel_main(uint32_t magic, unsigned int *multiboot)
+extern	init_gdt
+
 _start:
 	mov esp, stack_top
-
-	extern	kernel_main				;void	kernel_main(uint32_t magic, unsigned int *multiboot)
-	extern	init_gdt
 
 	mov		[_multiboot_info], ebx	;storing multiboot_structure
 	push	ebx
@@ -61,6 +61,7 @@ _start:
 
 	mov		ebx, [_multiboot_info]
 	push	ebx
+	sti
 	call	kernel_main				;void	kernel_main(multiboot_info_t *multiboot)
 	cli 	
 									

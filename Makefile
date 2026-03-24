@@ -1,5 +1,8 @@
+DEBUG_BREAK = load_gdt
+
 OBJ_DIR = obj/
  
+######################
 CC = /home/eorer/opt/cross/bin/i386-elf-gcc
  #CC = /home/tito/opt/cross/bin/i386-elf-gcc
   
@@ -7,24 +10,25 @@ CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-p
    
 C_SRC_DIR = src/c/
     
-C_SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c idt.c
+C_SRCS = kernel_main.c cursor.c keyboard.c window.c utils.c printk.c gdt.c shell.c idt.c exceptions.c irq.c
 	 
 C_OBJS = $(patsubst %.c,$(OBJ_DIR)%.o,$(C_SRCS))
 
 INC = -I./
 
-
+######################
 ASM_CC = nasm
 	  
 ASM_FLAGS = -felf32
 	   
 ASM_SRC_DIR = src/asm/
 	    
-ASM_SRCS = boot.asm load_gdt.asm load_idt.asm
+ASM_SRCS = boot.asm load_gdt.asm load_idt.asm isr.asm
 		 
 ASM_OBJS = $(patsubst %.asm,$(OBJ_DIR)%.o,$(ASM_SRCS))
 
 
+######################
 BIN = kernel.bin
 		  
 LFLAGS = -T utils/linker.ld -nostdlib -nodefaultlibs
@@ -44,7 +48,7 @@ debug: $(NAME)
 	gdb $(KERNEL_BIN) \
 		-ex "target remote localhost:1234" \
 	    -ex "set architecture i386" \
-	    -ex "break load_gdt" \
+	    -ex "break $(DEBUG_BREAK)" \
 	    -ex "continue"
 
 $(NAME): $(BIN)

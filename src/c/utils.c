@@ -91,6 +91,8 @@ char	*to_string(char *output, const uint16_t *buffer, size_t length)
 }
 
 size_t	put_char(char c) {
+	if (c == '\t')
+		c = ' ';
 	write(&c, 1);
 	return 1;
 }

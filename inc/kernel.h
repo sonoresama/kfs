@@ -84,6 +84,15 @@
 # define RING_BUFFER_SIZE		8192
 
 	/*STRUCTURES & VARIABLES*/
+
+/*This structure holds the state of the program that created the INT that is push to the stack before calling exception handler (see isr.asm)*/
+typedef struct {
+    uint32_t gs, fs, es, ds;								/* pushed the segs last */
+    uint32_t edi, esi, ebp, esp, ebx, edx, ecx, eax;		/* pushed by 'pusha' */
+    uint32_t int_no, err_code;								/* pushed by the the isr function */
+    uint32_t eip, cs, eflags, useresp, ss;					/* pushed by the processor automatically */ 
+}	regs_t;
+
 struct s_window {
 	uint16_t*			w_buffer;
 	uint16_t			cursor_xpos;
@@ -112,6 +121,12 @@ void		kernel_main(multiboot_info_t *multiboot);
 
 //gdt.c
 uint32_t	init_gdt(multiboot_info_t *multiboot);
+
+//idt.c
+void		init_idt();
+
+//irq.c
+void		pic_remap();
 
 //window.c
 void		load_window(int	num);

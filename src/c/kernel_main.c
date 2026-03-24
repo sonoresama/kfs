@@ -6,7 +6,8 @@ extern uint32_t	kernel_code_end;
 
 void	kernel_main(multiboot_info_t *multiboot) {
 	(void)multiboot;
-	init_window();
 
+	init_idt();
+	init_window();
 	handle_keyboard();
 }
