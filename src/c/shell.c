@@ -1,4 +1,5 @@
 #include <inc/kernel.h>
+#include <inc/strings.h>
 
 	/*Test function for CPU exception 1 : Division by Zero*/
 void	div0() {
