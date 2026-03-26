@@ -36,8 +36,8 @@
 # define PC_ARROW_DOWN			2
 # define PC_ARROW_LEFT			3
 # define PC_ARROW_RIGHT			4
-# define PC_STATUS_PORT			0x64
-# define PC_DATA_PORT			0x60
+# define PC_KB_STATUS_PORT		0x64
+# define PC_KB_DATA_PORT		0x60
 # define PC_ESC					0x1b
 # define PC_CAPS_LOCK			0x3a
 # define PC_F1					0x3b
@@ -53,7 +53,7 @@
 //Window parameters
 # define PROMPT					">> "
 # define HEADER_SIZE			1 /*Size of the window header*/
-# define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 4
+# define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 20
 # define VIM_INSERT				0
 # define VIM_NORMAL				1
 
@@ -121,6 +121,7 @@ void		kernel_main(multiboot_info_t *multiboot);
 
 //gdt.c
 uint32_t	init_gdt(multiboot_info_t *multiboot);
+multiboot_memory_map_t	*get_mem_available(multiboot_info_t *multiboot);
 
 //idt.c
 void		init_idt();
@@ -158,6 +159,8 @@ int			printk(const char *fmt, ...);
 char		strcmp(const char *str1, const char *str2);
 char		strncmp(const char *str1, const char *str2, size_t n);
 char		*to_string(char *output, const uint16_t *buffer, size_t length);
+void		print_stack(char *args);
+uint32_t	atoi(const char *nptr);
 
 //cursos.c
 void		cursor_update ();

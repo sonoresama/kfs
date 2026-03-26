@@ -26,9 +26,14 @@ size_t	strlen(char* str) {
 void	write(char *str, size_t len) {
 	uint16_t	w_pos = get_w_buffer_pos();
 	uint16_t	v_pos = get_v_buffer_pos();
+	/*Window buffer overflow check -- Still ring buffer writing to implement*/
+	if (vga.v_buffer_ypos >= VGA_ROWS - 1 
+			&& vga.window->max_offset >= (WINDOW_BUFFER_SIZE / VGA_COLUMNS) - VGA_ROWS
+			&& vga.window->max_offset == vga.window->offset)
+		return;
+
 	for (size_t i = 0; i < len; i++) {
 		vga.window->w_buffer[w_pos + i] = __vga_entry__(str[i], vga.window->attr);
-		//Still ring buffer writing to implement
 		if (str[i] == '\n' || str[i] == '\r' || vga.v_buffer_xpos == VGA_COLUMNS - 1 )
 			new_line();
 		else {
@@ -160,4 +165,79 @@ size_t	put_adress(void *ptr)
 	else
 		count += put_str("(nil)");
 	return count;
+}
+
+bool	is_ascii(int c)
+{
+	if (c >= 0 && c <= 127)
+		return (true);
+	return (false);
+}
+
+bool	is_digit(int c)
+{
+	if ('0' <= c && c <= '9')
+		return (true);
+	return (false);
+}
+
+bool	is_whitespace(int c) {
+	if ((c >= 8 && c <= 13) || c == ' ')
+		return true;
+	return false;
+}
+
+uint32_t	atoi(const char *nptr)
+{
+	uint32_t	neg;
+	uint32_t	resultat;
+
+	resultat = 0;
+	neg = 1;
+	while (is_whitespace(*nptr))
+		nptr++;
+	if (*nptr == '-')
+	{
+		neg = -1;
+		nptr++;
+	}
+	else if (*nptr == '+')
+		nptr++;
+	while (is_digit(*nptr) && *nptr)
+	{
+			//Should probably check for overflow and return 0 if so
+		resultat = resultat * 10 + *nptr - '0';
+		nptr++;
+	}
+	if (*nptr)
+		return (0);
+	return (resultat * neg);
+}
+
+void	print_stack(char	*args) {
+	size_t	arg_size = -1;
+	size_t	i;
+	for (i = 0; args[i]; i++) {
+		if (is_whitespace(args[i])) {
+			arg_size = ( arg_size  == -1 ) ? i : arg_size;
+		}
+		else if(arg_size != -1){
+			printk("Too many arguments\n");
+			return;
+		}
+	}
+	if (arg_size == -1){
+		if (i == 0) {
+			printk("Please give stack depth as argument\n");
+			return;
+		}
+		else
+			arg_size = i;
+	}
+	args[arg_size] = 0;
+	for (size_t	i = 0; i < atoi(args); i++) {
+		printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
+		if (i > 1000)
+			break;
+	}
 }

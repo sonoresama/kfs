@@ -117,15 +117,10 @@ void	handle_basic_input(uint8_t c) {
 			case PC_ESC:
 				vga.vim_mode = VIM_NORMAL;
 				break;
-			case '\t':
-				break;
 			case '\n':
 				execute_command();
 				break;
 			default:
-				if (vga.v_buffer_ypos >= VGA_ROWS - 1 && vga.window->max_offset >= VGA_ROWS && vga.window->max_offset == vga.window->offset) {
-					break;
-				}
 				insert_char(c);
 				break;
 		}
@@ -144,10 +139,10 @@ void	handle_keyboard() {
 	char scancode_to_ascii_extended[216] = {0};
 	init_ascii_extended(scancode_to_ascii_extended);
 
-	uint8_t	status;
+	/*uint8_t	status;*/
 	uint8_t key;
 	bool	extended_byte = false;
-	key = inb(PC_DATA_PORT);
+	key = inb(PC_KB_DATA_PORT);
 	switch ( key ) {
 		case 0xE0:
 			extended_byte = true;
@@ -162,12 +157,14 @@ void	handle_keyboard() {
 				? scancode_to_ascii_extended[key]
 				: scancode_to_ascii_basic[key];
 			if (extended_byte) {
-				if (c)
+				if (c) {
 					handle_extended_input(c);
+				}
 				extended_byte = false;
 			}
 			else if (c) {
 				handle_basic_input(c);
 			}
+			/*write("-", 1);*/
 	}
 }
