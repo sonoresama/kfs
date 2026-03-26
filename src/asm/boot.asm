@@ -45,6 +45,7 @@ global reboot
 
 extern	kernel_main				;void	kernel_main(uint32_t magic, unsigned int *multiboot)
 extern	init_gdt
+extern	init_idt
 
 _start:
 	mov esp, stack_top
@@ -57,11 +58,10 @@ _start:
 
     mov		cx, 0x18				;setup new stack segment
     mov		ss, cx
-    mov		esp, eax				; switch to new stack
+    mov		esp, eax				;switch to new stack
 
 	mov		ebx, [_multiboot_info]
 	push	ebx
-	sti
 	call	kernel_main				;void	kernel_main(multiboot_info_t *multiboot)
 	cli 	
 									

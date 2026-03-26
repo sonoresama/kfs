@@ -1,6 +1,5 @@
 #include <inc/kernel.h>
 
-
 void	cursor_update () {
 	uint16_t pos = get_v_buffer_pos();
 	outb(0x3D4, 0x0F);

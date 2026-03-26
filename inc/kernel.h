@@ -127,6 +127,7 @@ void		init_idt();
 
 //irq.c
 void		pic_remap();
+void		pic_send_eoi(uint8_t irq);
 
 //window.c
 void		load_window(int	num);

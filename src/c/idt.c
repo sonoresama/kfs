@@ -115,10 +115,9 @@ void	init_isrs() {
 }
 
 void	init_idt() {
-	init_isrs();
-	pic_remap();
-	set_only_keyboard_irq();
 	idtr.limit		= (sizeof(idt_descriptor_t) * 256) - 1;
 	idtr.address	= (uint32_t)&idt;
+	init_isrs();
+	pic_remap();
 	load_idt(&idtr);
 }

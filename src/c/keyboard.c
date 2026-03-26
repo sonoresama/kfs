@@ -147,32 +147,27 @@ void	handle_keyboard() {
 	uint8_t	status;
 	uint8_t key;
 	bool	extended_byte = false;
-	while (true) {
-		status = inb(PC_STATUS_PORT);
-		if (status & 1) {
-			key = inb(PC_DATA_PORT);
-			switch ( key ) {
-				case 0xE0:
-					extended_byte = true;
-					break;
-				default:
-					if (key > 215)
-					{
-						extended_byte = false;
-						break;
-					}
-					uint8_t	c = (extended_byte)
-						? scancode_to_ascii_extended[key]
-						: scancode_to_ascii_basic[key];
-					if (extended_byte) {
-						if (c)
-							handle_extended_input(c);
-						extended_byte = false;
-					}
-					else if (c) {
-						handle_basic_input(c);
-					}
+	key = inb(PC_DATA_PORT);
+	switch ( key ) {
+		case 0xE0:
+			extended_byte = true;
+			break;
+		default:
+			if (key > 215)
+			{
+				extended_byte = false;
+				break;
 			}
-		}
+			uint8_t	c = (extended_byte)
+				? scancode_to_ascii_extended[key]
+				: scancode_to_ascii_basic[key];
+			if (extended_byte) {
+				if (c)
+					handle_extended_input(c);
+				extended_byte = false;
+			}
+			else if (c) {
+				handle_basic_input(c);
+			}
 	}
 }
