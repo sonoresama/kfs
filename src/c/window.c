@@ -1,4 +1,5 @@
 #include <inc/kernel.h>
+#include <inc/strings.h>
 
 static uint16_t				w1_buffer[WINDOW_BUFFER_SIZE] = {0};
 static uint16_t				w2_buffer[WINDOW_BUFFER_SIZE] = {0};
