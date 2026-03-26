@@ -215,8 +215,8 @@ uint32_t	atoi(const char *nptr)
 }
 
 void	print_stack(char	*args) {
-	size_t	arg_size = -1;
-	size_t	i;
+	int	arg_size = -1;
+	int	i;
 	for (i = 0; args[i]; i++) {
 		if (is_whitespace(args[i])) {
 			arg_size = ( arg_size  == -1 ) ? i : arg_size;
@@ -235,9 +235,26 @@ void	print_stack(char	*args) {
 			arg_size = i;
 	}
 	args[arg_size] = 0;
-	for (size_t	i = 0; i < atoi(args); i++) {
+	for (size_t i = 0; i < atoi(args); i++) {
 		printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
-		if (i > 1000)
-			break;
 	}
+}
+
+multiboot_memory_map_t	*get_mem_available(multiboot_info_t *multiboot) {
+    uint32_t i;
+	multiboot_memory_map_t* result;
+    for(i = 0; i < (uint32_t)multiboot->mmap_length;
+        i += sizeof(multiboot_memory_map_t))
+    {
+        multiboot_memory_map_t* mmmt =
+            (multiboot_memory_map_t*) (multiboot->mmap_addr + i);
+
+        /*printk("Start Addr :  %p\nLength : %x\nSize: %x\nType: %d\n\n", mmmt->addr_low, mmmt->len_low, mmmt->size, mmmt->type);*/
+        if(mmmt->type == MULTIBOOT_MEMORY_AVAILABLE) {
+			if (!mmmt->addr_low)
+				continue;
+			result = mmmt;
+        }
+    }
+	return result;
 }

@@ -1,5 +1,8 @@
 #include <inc/kernel.h>
 
+static	char scancode_to_ascii_basic[216] = {0};
+static	char scancode_to_ascii_extended[216] = {0};
+
 void	init_ascii_basic(char* scancode_to_ascii_basic) {
 	scancode_to_ascii_basic[0x01] =  PC_ESC;
 	scancode_to_ascii_basic[0x02] =  '1';
@@ -131,15 +134,10 @@ void	handle_extended_input(uint8_t c) {
 	cursor_movement(c);
 }
 
-/*Main loop that polls constantly the pc_status_port to check for keyboard input*/
 void	handle_keyboard() {
-	char scancode_to_ascii_basic[216] = {0};
 	init_ascii_basic(scancode_to_ascii_basic);
-
-	char scancode_to_ascii_extended[216] = {0};
 	init_ascii_extended(scancode_to_ascii_extended);
 
-	/*uint8_t	status;*/
 	uint8_t key;
 	bool	extended_byte = false;
 	key = inb(PC_KB_DATA_PORT);
@@ -165,6 +163,5 @@ void	handle_keyboard() {
 			else if (c) {
 				handle_basic_input(c);
 			}
-			/*write("-", 1);*/
 	}
 }

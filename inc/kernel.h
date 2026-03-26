@@ -9,6 +9,48 @@
 #include <inc/multiboot.h>
 
 	/*DEFINES*/
+//GDT - Stack parameters
+#define	STACK_SIZE			(256 * 1024)	//(256Kb stack)
+
+//GDT - Access byte
+#define ACCESS_PRESENT(x) 	(x << 7)
+#define ACCESS_DPL(x)		(x << 5)
+#define ACCESS_SYSTEM(x)	(x << 4)
+#define ACCESS_EXEC(x)		(x << 3)
+#define ACCESS_DC(x)		(x << 2)		//If set and exec not set (ie data segment), expand-down
+#define ACCESS_RW(x)		(x << 1)		//If set, read-write
+#define ACCESS_ACCESSED(x) 	(x << 0)		//Set by hardware --> set to 0
+
+//GDT - Flags
+#define FLAG_GRAN(x)		(x << 3)
+#define FLAG_DB(x)			(x << 2)		//Should be set in 32-bits
+#define FLAG_LONG(x)		(x << 1)		//Set Long mode -> set to 0
+#define FLAG_AVL(x)			(x << 0)		//For software use -> set to 0
+
+//GDT - Segments access bytes
+#define ACCESS_KERNEL_CODE	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(0) | ACCESS_SYSTEM(1) | \
+							ACCESS_EXEC(1) | ACCESS_DC(0) | ACCESS_RW(0) | ACCESS_ACCESSED(0))
+#define ACCESS_KERNEL_DATA	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(0) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(0) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+#define ACCESS_KERNEL_STACK \
+							(ACCESS_PRESENT(1) | ACCESS_DPL(0) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(1) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+#define ACCESS_USER_CODE	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(3) | ACCESS_SYSTEM(1) | \
+							ACCESS_EXEC(1) | ACCESS_DC(0) | ACCESS_RW(0) | ACCESS_ACCESSED(0))
+#define ACCESS_USER_DATA	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(3) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(0) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+#define ACCESS_USER_STACK	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(3) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(1) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+
+//GDT - Default flags
+#define	DEFAULT_FLAGS		(FLAG_GRAN(1) | FLAG_DB(1) | FLAG_LONG(0) | FLAG_AVL(0))
+#define STACK_FLAGS			(FLAG_GRAN(0) | FLAG_DB(1) | FLAG_GRAN(0) | FLAG_GRAN(0)) //This define bytes granularity
+
 //VGA parameters
 # define VGA_BUFFER				0xB8000
 # define VGA_COLUMNS			80
@@ -43,6 +85,19 @@
 # define PC_F1					0x3b
 # define PC_F2					0x3c
 # define PC_F3					0x3d
+
+//PIC Interrupts
+#define	PIC_MASTER_COMMAND		0x20
+#define	PIC_MASTER_DATA			0x21
+#define	PIC_MASTER_OFFSET		0x20
+#define	PIC_SLAVE_COMMAND		0xA0
+#define	PIC_SLAVE_DATA			0xA1
+#define	PIC_SLAVE_OFFSET		0x28
+#define	PIC_EOI					0x20
+
+//General Interrupts
+#define TYPE_INTERRUPT			0x8E
+#define TYPE_TRAP				0x8F
 
 //Utility macros
 # define __vga_attr__(bg, fg)	(bg << 4 | fg) /*sets the attribute (background and foreground) of a vga buffer pixel*/

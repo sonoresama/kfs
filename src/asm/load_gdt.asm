@@ -12,12 +12,6 @@ load_gdt:
     mov		fs, ax
     mov		gs, ax
 
-    call	.get_eip
+	jmp		0x08:.reload_cs			;far jump to load code segment
 .reload_cs:
-    ret								; returns correctly to gdt_init
-
-.get_eip:							; maintain eip while reloading CS
-    pop		eax
-    push	dword 0x08
-    push	eax
-    retf
+    ret								;returns correctly to gdt_init

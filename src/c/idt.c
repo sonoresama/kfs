@@ -1,9 +1,5 @@
 #include <inc/kernel.h>
 
-//General Interrupts
-#define TYPE_INTERRUPT			0x8E
-#define TYPE_TRAP				0x8F
-
 //IDT data
 typedef struct __attribute__((packed)) {
 	uint16_t	isr_low;
@@ -23,7 +19,7 @@ static			idt_descriptor_t	idt[256];
 extern	void	load_idt(idtr_t	*idtr);
 
 //ISR data
-//All ISRs defined in isr.asm
+//All ISRs are defined in isr.asm
 	//CPU Interrupts
 extern	void	isr_0();
 extern	void	isr_1();
@@ -110,14 +106,14 @@ void	init_isrs() {
 	set_idt_entry(31, isr_31, 0x08, TYPE_TRAP);
 
 		//Hardware interrupts
-	set_idt_entry(32, isr_32, 0x08, TYPE_INTERRUPT);		//IRQ1 -> keyboard
+	set_idt_entry(32, isr_32, 0x08, TYPE_INTERRUPT);		//IRQ0
 	set_idt_entry(33, isr_33, 0x08, TYPE_INTERRUPT);		//IRQ1 -> keyboard
 }
 
 void	init_idt() {
-	idtr.limit		= (sizeof(idt_descriptor_t) * 256) - 1;
-	idtr.address	= (uint32_t)&idt;
 	init_isrs();
 	pic_remap();
+	idtr.limit		= (sizeof(idt_descriptor_t) * 256) - 1;
+	idtr.address	= (uint32_t)&idt;
 	load_idt(&idtr);
 }

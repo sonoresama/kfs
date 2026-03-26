@@ -1,7 +1,6 @@
 #include <inc/kernel.h>
 
-
-static int	count = 0;
+static int	count;
 
 int	print_arg(va_list *arg, char c) {
 	switch (c) {
@@ -45,6 +44,7 @@ int	printk(const char *fmt, ...) {
 	int	i;
 
 	int	log_level = get_log_level(fmt);
+	count = 0;
 	if (log_level == -1)
 		i = 0;
 	else if (log_level > CURRENT_LOG_LEVEL)
