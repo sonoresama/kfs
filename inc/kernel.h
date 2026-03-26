@@ -109,6 +109,7 @@
 # define PROMPT					">> "
 # define HEADER_SIZE			1 /*Size of the window header*/
 # define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 20
+# define HISTORY_BUFFER_SIZE	WINDOW_BUFFER_SIZE
 # define VIM_INSERT				0
 # define VIM_NORMAL				1
 
@@ -158,6 +159,9 @@ struct s_window {
 	int					num;
 	uint16_t			start_line;
 	//char				ring_buffer[RING_BUFFER_SIZE];
+	char				*history_buffer;
+	uint16_t			history_last_index;
+	uint16_t			history_current_index;
 };
 
 struct s_vga {
@@ -209,7 +213,7 @@ size_t		put_adress(void *ptr);
 size_t		min(size_t a, size_t b);
 void		write(char *str, size_t len);
 int			printk(const char *fmt, ...);
-void		print_stack(char *args);
+void		print_stack(const char *args);
 uint32_t	atoi(const char *nptr);
 
 //cursos.c

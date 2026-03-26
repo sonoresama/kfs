@@ -156,7 +156,7 @@ uint32_t	atoi(const char *nptr)
 	return (resultat * neg);
 }
 
-void	print_stack(char	*args) {
+void	print_stack(const char *args) {
 	int	arg_size = -1;
 	int	i;
 	for (i = 0; args[i]; i++) {
@@ -176,10 +176,12 @@ void	print_stack(char	*args) {
 		else
 			arg_size = i;
 	}
-	args[arg_size] = 0;
-	for (size_t i = 0; i < atoi(args); i++) {
-		printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
-	}
+
+	// TODO: Fix this function (avoid write 0 on pointer)
+	// args[arg_size] = 0;
+	// for (size_t i = 0; i < atoi(args); i++) {
+	// 	printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
+	// }
 }
 
 multiboot_memory_map_t	*get_mem_available(multiboot_info_t *multiboot) {
