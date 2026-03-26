@@ -48,10 +48,11 @@ void	div0_command(const char *s, uint16_t size) {
 }
 
 void	print_stack_command(const char *args, uint16_t size) {
-	(void) size;
 	if (!args)
 		return ;
-	print_stack(args);
+	char argument_copy[size + 1];
+	strlcpy(argument_copy, args, size + 1);
+	print_stack(argument_copy);
 }
 
 void	halt_command(const char *s, uint16_t size)
@@ -130,6 +131,7 @@ void	execute_command(void)
 		reboot_command,
 		history_command,
 		div0_command,
+		print_stack_command,
 		NULL
 	};
 

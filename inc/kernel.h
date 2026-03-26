@@ -213,7 +213,7 @@ size_t		put_adress(void *ptr);
 size_t		min(size_t a, size_t b);
 void		write(char *str, size_t len);
 int			printk(const char *fmt, ...);
-void		print_stack(const char *args);
+void		print_stack(char *args);
 uint32_t	atoi(const char *nptr);
 
 //cursos.c

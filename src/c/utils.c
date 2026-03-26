@@ -156,12 +156,12 @@ uint32_t	atoi(const char *nptr)
 	return (resultat * neg);
 }
 
-void	print_stack(const char *args) {
+void	print_stack(char *args) {
 	int	arg_size = -1;
 	int	i;
 	for (i = 0; args[i]; i++) {
 		if (is_whitespace(args[i])) {
-			arg_size = ( arg_size  == -1 ) ? i : arg_size;
+			arg_size = ( arg_size == -1 ) ? i : arg_size;
 		}
 		else if(arg_size != -1){
 			printk("Too many arguments\n");
@@ -177,11 +177,15 @@ void	print_stack(const char *args) {
 			arg_size = i;
 	}
 
-	// TODO: Fix this function (avoid write 0 on pointer)
-	// args[arg_size] = 0;
-	// for (size_t i = 0; i < atoi(args); i++) {
-	// 	printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
-	// }
+	args[arg_size] = 0;
+	arg_size = atoi(args);
+	if (arg_size < 0) {
+		printk("Cannot manage negative number\n");
+		return;
+	}
+	for (size_t i = 0; i < arg_size; i++) {
+		printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
+	}
 }
 
 multiboot_memory_map_t	*get_mem_available(multiboot_info_t *multiboot) {
