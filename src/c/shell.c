@@ -29,6 +29,7 @@ static void	history_shift()
 	if (i >= HISTORY_BUFFER_SIZE)
 		return (clear_history());
 	memmove(buffer, buffer + i, HISTORY_BUFFER_SIZE - i);
+	bzero(buffer + HISTORY_BUFFER_SIZE - i, i);
 	vga.window->history_last_index -= i;
 	vga.window->history_current_index = vga.window->history_last_index;
 }
@@ -44,14 +45,16 @@ static void	history_append(const char *string, uint16_t size)
 
 	if (size <= 1 || size >= HISTORY_BUFFER_SIZE)
 		return ;
-	while (vga.window->history_last_index + size >= HISTORY_BUFFER_SIZE)
+	int i = 0;
+	while (vga.window->history_last_index + size >= HISTORY_BUFFER_SIZE && i < 5)
 	{
 		// shift history
 		history_shift();
+		i++;
 	}
 	strlcpy(vga.window->history_buffer + vga.window->history_last_index, string, size);
 	vga.window->history_last_index += size;
-	vga.window->history_current_index += vga.window->history_last_index;
+	vga.window->history_current_index = vga.window->history_last_index;
 }
 
 	/*Test function for CPU exception 1 : Division by Zero*/
