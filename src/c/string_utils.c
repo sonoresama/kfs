@@ -78,3 +78,31 @@ void	*memset(void *buff, char c, size_t n)
 		((char *) buff)[--n] = c;
 	return (buff);
 }
+
+/**
+ * The  memmove() function copies n bytes from memory area src to memory area dest.  The memory areas may overlap: copying takes place as though the bytes in src are first copied into a temporary ar‐
+ ray that does not overlap src or dest, and the bytes are then copied from the temporary array to dest.
+ */
+void	*memmove(void *dest, const void *src, size_t n)
+{
+	if (dest == src)
+		return (dest);
+	else if (dest < src)
+	{
+		size_t i = 0;
+		while (i < n)
+		{
+			((char *) dest)[i] = ((char *) src)[i];
+			i++;
+		}
+	}
+	else
+	{
+		while (n > 0)
+		{
+			--n;
+			((char *) dest)[n] = ((char *) src)[n];
+		}
+	}
+	return (dest);
+}

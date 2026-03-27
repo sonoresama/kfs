@@ -1,6 +1,18 @@
 #include <inc/kernel.h>
 #include <inc/strings.h>
 
+static void	clear_history()
+{
+	bzero(vga.window->history_buffer, HISTORY_BUFFER_SIZE);
+	vga.window->history_current_index = 0;
+	vga.window->history_last_index = 0;
+}
+
+/**
+ * This function should:
+ * 1. Take the first history command (until \0 is reached)
+ * 2. Do a memmove from the start of the next command to the start of the buffer.
+ */
 static void	history_shift()
 {
 	char		*buffer;
@@ -8,27 +20,29 @@ static void	history_shift()
 
 	i = 0;
 	buffer = vga.window->history_buffer;
+	// go to the end of the first argument
 	while (i < HISTORY_BUFFER_SIZE && buffer[i])
 		i++;
-	if (i == HISTORY_BUFFER_SIZE)
-	{
-		bzero(buffer, HISTORY_BUFFER_SIZE);
-		vga.window->history_current_index = 0;
-		vga.window->history_last_index = 0;
-		return ;
-	}
-	// implement memmove and memcpy
+	// go to the start of the next argument
+	while (i < HISTORY_BUFFER_SIZE && !buffer[i])
+		i++;
+	if (i >= HISTORY_BUFFER_SIZE)
+		return (clear_history());
+	memmove(buffer, buffer + i, HISTORY_BUFFER_SIZE - i);
+	vga.window->history_last_index -= i;
+	vga.window->history_current_index = vga.window->history_last_index;
 }
 
 /**
  * Append to the history the string.
  * If the history is too small to contains the string, it'll shift commands from the history until it has the space for the command.
+ * If the size is greater than history_buffer_size, then the line is discarded
  */
 static void	history_append(const char *string, uint16_t size)
 {
 	// char		*buffer;
 
-	if (size <= 1)
+	if (size <= 1 || size >= HISTORY_BUFFER_SIZE)
 		return ;
 	while (vga.window->history_last_index + size >= HISTORY_BUFFER_SIZE)
 	{
@@ -37,6 +51,7 @@ static void	history_append(const char *string, uint16_t size)
 	}
 	strlcpy(vga.window->history_buffer + vga.window->history_last_index, string, size);
 	vga.window->history_last_index += size;
+	vga.window->history_current_index += vga.window->history_last_index;
 }
 
 	/*Test function for CPU exception 1 : Division by Zero*/
