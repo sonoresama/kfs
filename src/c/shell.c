@@ -216,6 +216,28 @@ void	change_window(const char *arg, uint16_t size)
 }
 
 /**
+ * Print args separate by one space with new line.
+ * 
+ * status = 0: string
+ * status = 1: space
+ */
+void	echo_command(const char *arg, uint16_t size)
+{
+	char	status = 0;
+	for (int i = 0; i < size; i++) {
+		if (arg[i] != ' ') {
+			if (status == 1)
+				write(" ", 1);
+			write(arg + i, 1);
+			status = 0;
+		} else {
+			status = 1;
+		}
+	}
+	write("\n", 1);
+}
+
+/**
  * Commands:
  * - halt: Send hlt instruction to the CPU
  * - reboot: Send tripple fault to the CPU
@@ -252,6 +274,7 @@ void	execute_command(void)
 		"stack",
 		"clear",
 		"window",
+		"echo",
 		NULL
 	};
 	void	(*commands_list_functions[])(const char *, uint16_t) = {
@@ -262,6 +285,7 @@ void	execute_command(void)
 		print_stack_command,
 		clear_command,
 		change_window,
+		echo_command,
 		NULL
 	};
 

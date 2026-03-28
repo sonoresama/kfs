@@ -16,7 +16,7 @@ size_t	min(size_t a, size_t b) {
 	return (b);
 }
 
-void	write(char *str, size_t len) {
+void	write(const char *str, size_t len) {
 	uint16_t	w_pos = get_w_buffer_pos();
 	uint16_t	v_pos = get_v_buffer_pos();
 	/*Window buffer overflow check -- Still ring buffer writing to implement*/

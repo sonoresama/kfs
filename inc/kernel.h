@@ -215,7 +215,7 @@ size_t		put_unsigned_nbr(unsigned int nbr);
 size_t		put_nbr_hexa(unsigned int n, char *base);
 size_t		put_adress(void *ptr);
 size_t		min(size_t a, size_t b);
-void		write(char *str, size_t len);
+void		write(const char *str, size_t len);
 int			printk(const char *fmt, ...);
 void		print_stack(char *args);
 uint32_t	atoi(const char *nptr);
