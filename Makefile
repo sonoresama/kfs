@@ -53,12 +53,11 @@ debug: $(NAME)
 	    -ex "continue"
 
 start_build:
-	make fclean
 	docker compose up --build kfs_build --exit-code-from kfs_build
 	make run
 
 $(NAME): $(BIN)
-	mv $(BIN) iso/boot/
+	cp $(BIN) iso/boot/
 	grub-mkrescue -o kernel.iso iso/
 # 	docker compose up
 
