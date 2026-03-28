@@ -108,7 +108,7 @@
 //Window parameters
 # define PROMPT					">> "
 # define HEADER_SIZE			1 /*Size of the window header*/
-# define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 20
+# define WINDOW_BUFFER_SIZE		VGA_BUFFER_SIZE * 20
 # define HISTORY_BUFFER_SIZE	WINDOW_BUFFER_SIZE
 # define VIM_INSERT				0
 # define VIM_NORMAL				1
@@ -201,6 +201,7 @@ void		delete_char();
 void		scroll_down();
 void		scroll_up();
 void		new_line();
+void		set_header();
 
 //utils.c
 uint16_t	get_v_buffer_pos();
@@ -250,7 +251,7 @@ static inline uint8_t	inb(uint16_t port) {
 	return result;
 }
 
-static inline uint8_t	outb(uint16_t port, uint8_t value) {
+static void	outb(uint16_t port, uint8_t value) {
 	__asm__ volatile (
 			"outb %b0, %w1"
 			:

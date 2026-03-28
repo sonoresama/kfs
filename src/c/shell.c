@@ -121,7 +121,8 @@ void	history_up(void) {
 void	div0_command(const char *s, uint16_t size) {
 	(void) s;
 	(void) size;
-	int a = 2 / 0;
+	int b = 0;
+	int a = 2 / b;
 	printk("%i\n", a);
 }
 
@@ -169,6 +170,34 @@ void	history_command(const char *s, uint16_t size)
 	}
 }
 
+void	clear_command(const char *s, uint16_t size)
+{
+	(void) s;
+	(void) size;
+
+	uint16_t *buffer = vga.window->w_buffer + VGA_COLUMNS;
+	bzero(buffer, WINDOW_BUFFER_SIZE - VGA_COLUMNS);
+
+	int i;
+
+	for (i = 0; i < WINDOW_BUFFER_SIZE; i++) {
+		vga.window->w_buffer[i] = __vga_entry__(0, vga.window->attr);
+	}
+
+	for (i = 0; i < VGA_BUFFER_SIZE; i++) {
+		vga.v_buffer[i] = __vga_entry__(' ', vga.window->attr);
+	}
+
+	vga.window->start_line = HEADER_SIZE * VGA_COLUMNS + strlen(PROMPT);
+
+	set_header();
+
+	vga.v_buffer_xpos = vga.window->cursor_xpos = 0;
+	vga.v_buffer_ypos = vga.window->cursor_ypos = HEADER_SIZE;
+
+	cursor_update();
+}
+
 /**
  * Commands:
  * - halt: Send hlt instruction to the CPU
@@ -198,20 +227,22 @@ void	execute_command(void)
 	char		readline[size + 1];
 	uint16_t	*command = vga.v_buffer + sof;
 	int			i;
-	char		*commands_list_name[9] = {
+	char		*commands_list_name[7] = {
 		"halt",
 		"reboot",
 		"history",
 		"div0",
 		"stack",
+		"clear",
 		NULL
 	};
-	void	(*commands_list_functions[5])(const char *, uint16_t) = {
+	void	(*commands_list_functions[7])(const char *, uint16_t) = {
 		halt_command,
 		reboot_command,
 		history_command,
 		div0_command,
 		print_stack_command,
+		clear_command,
 		NULL
 	};
 

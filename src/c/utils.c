@@ -183,7 +183,7 @@ void	print_stack(char *args) {
 		printk("Cannot manage negative number\n");
 		return;
 	}
-	for (size_t i = 0; i < arg_size; i++) {
+	for (int i = 0; i < arg_size; i++) {
 		printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
 	}
 }
