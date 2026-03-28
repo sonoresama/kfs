@@ -237,6 +237,23 @@ void	echo_command(const char *arg, uint16_t size)
 	write("\n", 1);
 }
 
+void	help_command(const char *a, uint16_t s)
+{
+	(void) a;
+	(void) s;
+
+	printk("Available commands:\n");
+	printk("- help:           This little thing\n");
+	printk("- halt:           Send hlt instruction to the CPU\n");
+	printk("- reboot:         Reboot the computer\n");
+	printk("- clear:          Clear the current window\n");
+	printk("- history:        Display the shell history\n");
+	printk("- div0:           Try to make a division by 0 (IDT)\n");
+	printk("- stack <n>:      Display n elements in the stack.\n");
+	printk("- window <n>:     Change to window n (between 1 and 3)\n");
+	printk("- echo [...args]: Print each args separated by one space with new line\n");
+}
+
 /**
  * Commands:
  * - halt: Send hlt instruction to the CPU
@@ -275,6 +292,7 @@ void	execute_command(void)
 		"clear",
 		"window",
 		"echo",
+		"help",
 		NULL
 	};
 	void	(*commands_list_functions[])(const char *, uint16_t) = {
@@ -286,6 +304,7 @@ void	execute_command(void)
 		clear_command,
 		change_window,
 		echo_command,
+		help_command,
 		NULL
 	};
 
