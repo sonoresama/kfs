@@ -123,16 +123,6 @@ void	handle_basic_input(uint8_t c) {
 			case '\n':
 				execute_command();
 				break;
-			case PC_ARROW_UP:
-				// 1. get start of line
-				// 2. update cursor x and y if needed
-				// 3. If x and y remains unchanged, then go through the history
-				break;
-			case PC_ARROW_DOWN:
-				// 1. get end of line
-				// 2. update cursor x and y if needed
-				// 3. If x and y remains unchanged, then go through the history
-				break;
 			default:
 				insert_char(c);
 				break;
@@ -141,6 +131,10 @@ void	handle_basic_input(uint8_t c) {
 }
 
 void	handle_extended_input(uint8_t c) {
+	if (c == PC_ARROW_UP)
+		return (history_up());
+	if (c == PC_ARROW_DOWN)
+		return ;
 	cursor_movement(c);
 }
 

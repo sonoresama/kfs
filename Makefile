@@ -3,10 +3,10 @@ DEBUG_BREAK = load_gdt
 OBJ_DIR = obj/
  
 ######################
-CC = /home/eorer/opt/cross/bin/i386-elf-gcc
+CC = gcc
  #CC = /home/tito/opt/cross/bin/i386-elf-gcc
   
-CFLAGS = -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-pointer
+CFLAGS = -m32 -c -ffreestanding -nostdlib -O2 -Wall -Wextra -g3 -O0 -fno-omit-frame-pointer
    
 C_SRC_DIR = src/c/
     
@@ -30,15 +30,16 @@ ASM_OBJS = $(patsubst %.asm,$(OBJ_DIR)%.o,$(ASM_SRCS))
 
 ######################
 BIN = kernel.bin
-		  
-LFLAGS = -T utils/linker.ld -nostdlib -nodefaultlibs
-		   
+
+LFLAGS = -m32 -T utils/linker.ld -nostdlib -nodefaultlibs
+
 KERNEL_BIN = ./iso/boot/kernel.bin
 		    
 NAME = kernel.iso
 
 
-all: run
+
+all: $(NAME)
 
 run: $(NAME)
 	qemu-system-i386 -cdrom $(NAME)
@@ -51,9 +52,15 @@ debug: $(NAME)
 	    -ex "break $(DEBUG_BREAK)" \
 	    -ex "continue"
 
+start_build:
+	make fclean
+	docker compose up --build kfs_build --exit-code-from kfs_build
+	make run
+
 $(NAME): $(BIN)
-	cp $(BIN) iso/boot/
-	docker compose up
+	mv $(BIN) iso/boot/
+	grub-mkrescue -o kernel.iso iso/
+# 	docker compose up
 
 $(BIN): $(C_OBJS) $(ASM_OBJS)
 	echo "--- LINKING OBJECTS INTO BINARIES"

@@ -4,7 +4,7 @@
 static void	clear_history()
 {
 	bzero(vga.window->history_buffer, HISTORY_BUFFER_SIZE);
-	vga.window->history_current_index = -1;
+	vga.window->history_current_index = USHRT_MAX;
 	vga.window->history_last_index = 0;
 }
 
@@ -31,7 +31,8 @@ static void	history_shift()
 	memmove(buffer, buffer + i, HISTORY_BUFFER_SIZE - i);
 	bzero(buffer + HISTORY_BUFFER_SIZE - i, i);
 	vga.window->history_last_index -= i;
-	vga.window->history_current_index = vga.window->history_last_index;
+	if (vga.window->history_current_index != 0 && vga.window->history_current_index != USHRT_MAX)
+		vga.window->history_current_index -= i;
 }
 
 /**
@@ -54,32 +55,71 @@ static void	history_append(const char *string, uint16_t size)
 	}
 	strlcpy(vga.window->history_buffer + vga.window->history_last_index, string, size);
 	vga.window->history_last_index += size;
-	vga.window->history_current_index = vga.window->history_last_index;
+	// go to the start of the last element in history
+	vga.window->history_current_index = vga.window->history_last_index - size;
 }
 
-void	history_up() {
+void	history_up(void) {
 	// 1. Set the cursor to the start of the line
 	// 2. Plot with printk to the screen the line in history
 	// 3. Fill with spaces for vga buffer
 	// 4. Fill with 0-s for window buffer.
-	if (vga.window->history_current_index == -1)
+	uint16_t	start_index = get_start_of_line();
+	uint16_t	vga_index = get_v_buffer_pos();
+
+	// Set cursor to the start of the line
+	if (start_index != vga_index)
+	{
+		for (; vga_index != start_index; vga_index--)
+			cursor_move_left_raw();
+		cursor_update();
+		return ;
+	}
+
+
+	if (vga.window->history_current_index == USHRT_MAX)
 		return ;
 
-	uint16_t	start_index = get_start_of_line();
 	uint16_t	end_index = get_end_of_line();
+	// la size devrait être le max(taille de la ligne actuelle, taille de la ligne de remplacement)
+	uint16_t	current_line_size = end_index - start_index + 1;
+	uint16_t	history_line_size = strlen(vga.window->history_buffer + vga.window->history_current_index);
+	uint16_t 	i = 0;
 
-	// Donner un vrai role à current_history index (premier octet du dernier champs de l'historique).
-	// -1 au début, 0 pour 1 element, puis si on ajoute un élément et que "test" est dans l'historique, index 5.
-	strlcpy(
-		// dest
-		vga.window->w_buffer + start_index,
-		// src
-		vga.window->history_buffer + vga.window->history_current_index,
-		// size
-		end_index - start_index + 1
-	);
+	printk("%s", vga.window->history_buffer + vga.window->history_current_index);
 
-	// replot window
+	// If the new line take less space than the previous one
+	if (history_line_size < current_line_size) {
+		uint16_t	*vga_buffer = vga.v_buffer + get_v_buffer_pos();
+		uint16_t	*window_buffer = vga.window->w_buffer + get_w_buffer_pos();
+		while (i + history_line_size < current_line_size)
+		{
+			vga_buffer[i] = __vga_entry__(' ', vga.window->attr);
+			window_buffer[i] = __vga_entry__(0, vga.window->attr);
+			i++;
+		}
+	}
+
+	if (vga.window->history_current_index < 2)
+	{
+		vga.window->history_current_index = USHRT_MAX;
+		return ;
+	}
+
+	// update the history_current_index - for the moment it points
+	// to the first char of the current line, so we need to go back twice (first char of previous argument)
+	i = vga.window->history_current_index - 2;
+	while (i > 0 && *(vga.window->history_buffer + i))
+		i--;
+	if (i == 0)
+	{
+		if (*vga.window->history_buffer)
+			vga.window->history_current_index = 0;
+		else
+			vga.window->history_current_index = USHRT_MAX;
+	} else {
+		vga.window->history_current_index = i + 1;
+	}
 }
 
 	/*Test function for CPU exception 1 : Division by Zero*/
@@ -142,7 +182,8 @@ void	history_command(const char *s, uint16_t size)
  * - history: Get the terminal history (with last n entries as provided in parameter)
  * - help: Help page for the bash
  * - window <n>: Change the window to window n
- * - !!: Re-execute last history entry
+ * - !!: Expend last history entry (if we can do it)
+ * - echo: Echo a string with one space between each arguments
  * - // ...
  * 
  * Arrow up:

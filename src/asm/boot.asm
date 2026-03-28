@@ -50,4 +50,6 @@ _start:
 .end:
 
 reboot:
+	; avoid interrupt catch of the tripple fault
+	cli
 	JMP 0xFFFF:0					;far jump to trigger triple fault

@@ -126,6 +126,9 @@
 # define	KERN_CONT			KERN_SOH "c"
 /*# define	KERN_DEBUG		"7"*/
 
+// Limts
+# define	USHRT_MAX			65535
+
 # define pr_fmt(fmt) 			fmt
 # define pr_emerg(fmt, ...)		printk(KERN_EMERGE pr_fmt(fmt), __VA_ARGS__)
 # define pr_alert(fmt, ...)		printk(KERN_ALERT pr_fmt(fmt), __VA_ARGS__)
@@ -223,12 +226,14 @@ void		cursor_move_up();
 void		cursor_move_down();
 void		cursor_move_left();
 void		cursor_move_right();
+void		cursor_move_left_raw();
 
 //keyboard.c
 void		handle_keyboard();
 
 //shell.c
 void		execute_command(void);
+void		history_up(void);
 
 //boot.asm
 void		reboot(void);

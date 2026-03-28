@@ -24,18 +24,22 @@ void	cursor_move_down() {
 		scroll_down();
 }
 
+void	cursor_move_left_raw() {
+	uint16_t	pos = get_v_buffer_pos();
+	uint16_t	c = vga.v_buffer[pos - 1];
+	if (!__get_char__(c) || vga.window->start_line == pos)
+		return;
+	else if (vga.v_buffer_xpos == 0) {
+		vga.v_buffer_xpos = VGA_COLUMNS - 1;
+		vga.v_buffer_ypos--;
+	}
+	else
+		vga.v_buffer_xpos--;
+}
+
 void	cursor_move_left() {
 	if (get_v_buffer_pos() > HEADER_SIZE * VGA_COLUMNS) {
-		uint16_t	pos = get_v_buffer_pos();
-		uint16_t	c = vga.v_buffer[pos - 1];
-		if (!__get_char__(c) || vga.window->start_line == pos)
-			return;
-		else if (vga.v_buffer_xpos == 0) {
-			vga.v_buffer_xpos = VGA_COLUMNS - 1;
-			vga.v_buffer_ypos--;
-		}
-		else
-			vga.v_buffer_xpos--;
+		cursor_move_left_raw();
 		cursor_update();
 	}
 }
