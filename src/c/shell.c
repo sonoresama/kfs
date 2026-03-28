@@ -4,7 +4,7 @@
 static void	clear_history()
 {
 	bzero(vga.window->history_buffer, HISTORY_BUFFER_SIZE);
-	vga.window->history_current_index = 0;
+	vga.window->history_current_index = -1;
 	vga.window->history_last_index = 0;
 }
 
@@ -55,6 +55,31 @@ static void	history_append(const char *string, uint16_t size)
 	strlcpy(vga.window->history_buffer + vga.window->history_last_index, string, size);
 	vga.window->history_last_index += size;
 	vga.window->history_current_index = vga.window->history_last_index;
+}
+
+void	history_up() {
+	// 1. Set the cursor to the start of the line
+	// 2. Plot with printk to the screen the line in history
+	// 3. Fill with spaces for vga buffer
+	// 4. Fill with 0-s for window buffer.
+	if (vga.window->history_current_index == -1)
+		return ;
+
+	uint16_t	start_index = get_start_of_line();
+	uint16_t	end_index = get_end_of_line();
+
+	// Donner un vrai role à current_history index (premier octet du dernier champs de l'historique).
+	// -1 au début, 0 pour 1 element, puis si on ajoute un élément et que "test" est dans l'historique, index 5.
+	strlcpy(
+		// dest
+		vga.window->w_buffer + start_index,
+		// src
+		vga.window->history_buffer + vga.window->history_current_index,
+		// size
+		end_index - start_index + 1
+	);
+
+	// replot window
 }
 
 	/*Test function for CPU exception 1 : Division by Zero*/
@@ -110,21 +135,22 @@ void	history_command(const char *s, uint16_t size)
 }
 
 /**
- * Commands: halt
+ * Commands:
  * - halt: Send hlt instruction to the CPU
  * - reboot: Send tripple fault to the CPU
  * - clear: Clear the terminal - clear the current window buffer, and cursor position and simulate load_window call
  * - history: Get the terminal history (with last n entries as provided in parameter)
  * - help: Help page for the bash
  * - window <n>: Change the window to window n
+ * - !!: Re-execute last history entry
  * - // ...
  * 
  * Arrow up:
- * - First goes to the start of the line
+ * - [First goes to the start of the line]
  * - Then go through the history up
  * 
  * Arrow down:
- * - First goes to the end of the line (or the lines)
+ * - [First goes to the end of the line (or the lines)]
  * - Then go through the history down
  * 
  */
@@ -172,7 +198,7 @@ void	execute_command(void)
 		}
 		if (!command_name)
 			command_name = readline + i;
-		else if (eoc){
+		else if (eoc) {
 			args_string = readline + i;
 			break;
 		}
