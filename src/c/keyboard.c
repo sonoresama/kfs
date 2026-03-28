@@ -134,7 +134,7 @@ void	handle_extended_input(uint8_t c) {
 	if (c == PC_ARROW_UP)
 		return (history_up());
 	if (c == PC_ARROW_DOWN)
-		return ;
+		return (history_down());
 	cursor_movement(c);
 }
 

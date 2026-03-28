@@ -228,6 +228,7 @@ void		cursor_move_down();
 void		cursor_move_left();
 void		cursor_move_right();
 void		cursor_move_left_raw();
+void		cursor_move_right_raw();
 
 //keyboard.c
 void		handle_keyboard();
@@ -235,6 +236,7 @@ void		handle_keyboard();
 //shell.c
 void		execute_command(void);
 void		history_up(void);
+void		history_down(void);
 
 //boot.asm
 void		reboot(void);

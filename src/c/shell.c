@@ -117,6 +117,55 @@ void	history_up(void) {
 	}
 }
 
+
+void	history_down(void) {
+	uint16_t	end_index = get_end_of_line();
+	uint16_t	vga_index = get_v_buffer_pos();
+
+	// Set cursor to the start of the line
+	if (end_index != vga_index)
+	{
+		vga.v_buffer_xpos = end_index % VGA_COLUMNS;
+		vga.v_buffer_ypos = end_index / VGA_COLUMNS;
+		cursor_update();
+		return ;
+	}
+
+	// go to the end of the next word, reach the \0,
+	// if the char + 1 is a \0 we cannot go further
+	uint16_t	i = vga.window->history_current_index;
+	while (i < HISTORY_BUFFER_SIZE && vga.window->history_buffer[i])
+		i++;
+	// no word further
+	if (i + 1 >= HISTORY_BUFFER_SIZE || vga.window->history_buffer[i + 1] == 0)
+		return ;
+
+	vga.window->history_current_index = i + 1;
+
+	uint16_t	start_index = get_start_of_line();
+	uint16_t	current_line_size = end_index - start_index + 1;
+	uint16_t	history_line_size = strlen(vga.window->history_buffer + vga.window->history_current_index);
+			 	i = 0;
+
+	// we should set the cursor at the start of the line...
+	vga.v_buffer_xpos = start_index % VGA_COLUMNS;
+	vga.v_buffer_ypos = start_index / VGA_COLUMNS;
+
+	printk("%s", vga.window->history_buffer + vga.window->history_current_index);
+
+	// If the new line take less space than the previous one
+	if (history_line_size < current_line_size) {
+		uint16_t	*vga_buffer = vga.v_buffer + get_v_buffer_pos();
+		uint16_t	*window_buffer = vga.window->w_buffer + get_w_buffer_pos();
+		while (i + history_line_size < current_line_size)
+		{
+			vga_buffer[i] = __vga_entry__(' ', vga.window->attr);
+			window_buffer[i] = __vga_entry__(0, vga.window->attr);
+			i++;
+		}
+	}
+}
+
 	/*Test function for CPU exception 1 : Division by Zero*/
 void	div0_command(const char *s, uint16_t size) {
 	(void) s;

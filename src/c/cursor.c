@@ -44,7 +44,7 @@ void	cursor_move_left() {
 	}
 }
 
-void	cursor_move_right() {
+void	cursor_move_right_raw() {
 	uint16_t c = vga.v_buffer[get_v_buffer_pos()];
 	if (!__get_char__(c))/* || __get_char__(c) == '\n')*/
 		return;
@@ -54,6 +54,10 @@ void	cursor_move_right() {
 	}
 	else
 		vga.v_buffer_xpos++;
+}
+
+void	cursor_move_right() {
+	cursor_move_right_raw();
 	cursor_update();
 }
 
