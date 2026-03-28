@@ -175,27 +175,44 @@ void	clear_command(const char *s, uint16_t size)
 	(void) s;
 	(void) size;
 
-	uint16_t *buffer = vga.window->w_buffer + VGA_COLUMNS;
-	bzero(buffer, WINDOW_BUFFER_SIZE - VGA_COLUMNS);
-
 	int i;
-
 	for (i = 0; i < WINDOW_BUFFER_SIZE; i++) {
 		vga.window->w_buffer[i] = __vga_entry__(0, vga.window->attr);
 	}
 
 	for (i = 0; i < VGA_BUFFER_SIZE; i++) {
-		vga.v_buffer[i] = __vga_entry__(' ', vga.window->attr);
+		vga.v_buffer[i] = __vga_entry__(0, vga.window->attr);
 	}
 
+	vga.v_buffer_xpos = 0;
+	vga.v_buffer_ypos = HEADER_SIZE;
+	vga.window->max_offset = 0;
+	vga.window->offset = 0;
+	vga.window->cursor_xpos = 0;
+	vga.window->cursor_ypos = HEADER_SIZE;
 	vga.window->start_line = HEADER_SIZE * VGA_COLUMNS + strlen(PROMPT);
 
 	set_header();
 
-	vga.v_buffer_xpos = vga.window->cursor_xpos = 0;
-	vga.v_buffer_ypos = vga.window->cursor_ypos = HEADER_SIZE;
-
 	cursor_update();
+}
+
+void	change_window(const char *arg, uint16_t size)
+{
+	(void) size;
+	if (!arg) {
+		printk("Invalid window. Usage: window <1/2/3>.\n");
+		return ;
+	}
+	int result = atoi(arg);
+	if (result > 3 || result < 1)
+	{
+		printk("Invalid window. Please select a window between 1 and 3.\n");
+		return ;
+	}
+	// plot the prompt before switching window. Otherwise we'll have two prompt on the same window
+	printk("%s", PROMPT);
+	load_window(result - 1);
 }
 
 /**
@@ -227,22 +244,24 @@ void	execute_command(void)
 	char		readline[size + 1];
 	uint16_t	*command = vga.v_buffer + sof;
 	int			i;
-	char		*commands_list_name[7] = {
+	char		*commands_list_name[] = {
 		"halt",
 		"reboot",
 		"history",
 		"div0",
 		"stack",
 		"clear",
+		"window",
 		NULL
 	};
-	void	(*commands_list_functions[7])(const char *, uint16_t) = {
+	void	(*commands_list_functions[])(const char *, uint16_t) = {
 		halt_command,
 		reboot_command,
 		history_command,
 		div0_command,
 		print_stack_command,
 		clear_command,
+		change_window,
 		NULL
 	};
 
@@ -279,6 +298,7 @@ void	execute_command(void)
 		commands_list_functions[i](args_string, args_string ? strlen(args_string) : 0);
 	else
 		printk("Command not found\n");
-	printk("%s", PROMPT);
+	if (strcmp(readline, "window") != 0)
+		printk("%s", PROMPT);
 	vga.window->start_line = get_v_buffer_pos();
 }

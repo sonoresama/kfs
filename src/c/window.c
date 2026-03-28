@@ -44,7 +44,7 @@ void	refresh_window() {
 		uint16_t c;
 		for (int i = 0; i < VGA_COLUMNS * VGA_ROWS; i++) {
 			c = vga.window->w_buffer[i + vga.window->offset * VGA_COLUMNS];
-			if (( c & 0x00FF ) == '\n' || ( c & 0x00FF ) == '\r')
+			if (__get_char__(c) == '\n' || __get_char__(c) == '\r')
 				vga.v_buffer[i] = (c & 0xFF00) | 0;
 			else
 				vga.v_buffer[i] = c;
