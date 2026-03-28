@@ -53,7 +53,8 @@ debug: $(NAME)
 	    -ex "continue"
 
 start_build:
-	docker compose up --build kfs_build --exit-code-from kfs_build
+	make fclean
+	docker compose up kfs_build --exit-code-from kfs_build
 	make run
 
 $(NAME): $(BIN)

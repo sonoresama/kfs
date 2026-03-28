@@ -60,10 +60,6 @@ static void	history_append(const char *string, uint16_t size)
 }
 
 void	history_up(void) {
-	// 1. Set the cursor to the start of the line
-	// 2. Plot with printk to the screen the line in history
-	// 3. Fill with spaces for vga buffer
-	// 4. Fill with 0-s for window buffer.
 	uint16_t	start_index = get_start_of_line();
 	uint16_t	vga_index = get_v_buffer_pos();
 
@@ -81,7 +77,6 @@ void	history_up(void) {
 		return ;
 
 	uint16_t	end_index = get_end_of_line();
-	// la size devrait être le max(taille de la ligne actuelle, taille de la ligne de remplacement)
 	uint16_t	current_line_size = end_index - start_index + 1;
 	uint16_t	history_line_size = strlen(vga.window->history_buffer + vga.window->history_current_index);
 	uint16_t 	i = 0;
