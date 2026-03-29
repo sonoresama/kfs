@@ -108,7 +108,7 @@
 //Window parameters
 # define PROMPT					">> "
 # define HEADER_SIZE			1 /*Size of the window header*/
-# define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 20
+# define WINDOW_BUFFER_SIZE		VGA_BUFFER_SIZE * 20
 # define HISTORY_BUFFER_SIZE	WINDOW_BUFFER_SIZE
 # define VIM_INSERT				0
 # define VIM_NORMAL				1
@@ -125,6 +125,9 @@
 # define	KERN_DEFAULT		KERN_SOH ""
 # define	KERN_CONT			KERN_SOH "c"
 /*# define	KERN_DEBUG		"7"*/
+
+// Limts
+# define	USHRT_MAX			65535
 
 # define pr_fmt(fmt) 			fmt
 # define pr_emerg(fmt, ...)		printk(KERN_EMERGE pr_fmt(fmt), __VA_ARGS__)
@@ -198,6 +201,7 @@ void		delete_char();
 void		scroll_down();
 void		scroll_up();
 void		new_line();
+void		set_header();
 
 //utils.c
 uint16_t	get_v_buffer_pos();
@@ -211,7 +215,7 @@ size_t		put_unsigned_nbr(unsigned int nbr);
 size_t		put_nbr_hexa(unsigned int n, char *base);
 size_t		put_adress(void *ptr);
 size_t		min(size_t a, size_t b);
-void		write(char *str, size_t len);
+void		write(const char *str, size_t len);
 int			printk(const char *fmt, ...);
 void		print_stack(char *args);
 uint32_t	atoi(const char *nptr);
@@ -229,6 +233,8 @@ void		handle_keyboard();
 
 //shell.c
 void		execute_command(void);
+void		history_up(void);
+void		history_down(void);
 
 //boot.asm
 void		reboot(void);
@@ -245,7 +251,7 @@ static inline uint8_t	inb(uint16_t port) {
 	return result;
 }
 
-static inline uint8_t	outb(uint16_t port, uint8_t value) {
+static void	outb(uint16_t port, uint8_t value) {
 	__asm__ volatile (
 			"outb %b0, %w1"
 			:

@@ -21,7 +21,6 @@ section .bss
 
 section .text
 global _start:function (_start.end - _start)
-global reboot
 
 extern	kernel_main					;void		kernel_main(uint32_t magic, unsigned int *multiboot)
 extern	init_gdt					;void		init_gdt()
@@ -48,6 +47,3 @@ _start:
 	hlt
 	jmp .hang
 .end:
-
-reboot:
-	JMP 0xFFFF:0					;far jump to trigger triple fault

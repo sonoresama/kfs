@@ -131,15 +131,20 @@ void	handle_basic_input(uint8_t c) {
 }
 
 void	handle_extended_input(uint8_t c) {
+	if (c == PC_ARROW_UP)
+		return (history_up());
+	if (c == PC_ARROW_DOWN)
+		return (history_down());
 	cursor_movement(c);
 }
 
 void	handle_keyboard() {
+	static uint8_t extended_byte = false;
+
 	init_ascii_basic(scancode_to_ascii_basic);
 	init_ascii_extended(scancode_to_ascii_extended);
 
 	uint8_t key;
-	bool	extended_byte = false;
 	key = inb(PC_KB_DATA_PORT);
 	switch ( key ) {
 		case 0xE0:
