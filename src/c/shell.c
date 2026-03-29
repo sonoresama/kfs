@@ -315,7 +315,7 @@ void	help_command(const char *a, uint16_t s)
  * - history: Get the terminal history (with last n entries as provided in parameter)
  * - help: Help page for the bash
  * - window <n>: Change the window to window n
- * - !!: Expend last history entry (if we can do it)
+ * - !!: Expend last history entry (if we can do it) -> delayed for kfs-3 probably
  * - echo: Echo a string with one space between each arguments
  * - // ...
  * 

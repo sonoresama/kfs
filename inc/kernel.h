@@ -78,6 +78,10 @@
 # define PC_ARROW_DOWN			2
 # define PC_ARROW_LEFT			3
 # define PC_ARROW_RIGHT			4
+# define PC_LSHIFT				0x2a
+# define PC_RSHIFT				0x36
+# define PC_LSHIFT_RELEASE		0xaa
+# define PC_RSHIFT_RELEASE		0xb6
 # define PC_KB_STATUS_PORT		0x64
 # define PC_KB_DATA_PORT		0x60
 # define PC_ESC					0x1b
@@ -85,6 +89,7 @@
 # define PC_F1					0x3b
 # define PC_F2					0x3c
 # define PC_F3					0x3d
+# define PC_CAPS_LOCK_RELEASE	0xba
 
 //PIC Interrupts
 #define	PIC_MASTER_COMMAND		0x20
@@ -141,6 +146,13 @@
 
 # define CURRENT_LOG_LEVEL		4
 # define RING_BUFFER_SIZE		8192
+
+# define LEFT_SHIFT_PRESS		1
+# define RIGHT_SHIFT_PRESS		2
+# define CAPS_LOCK_ACTIVE		1
+# define CAPS_FIRST_PRESS		2
+# define first_capslock_press(v)	((v & CAPS_FIRST_PRESS) == CAPS_FIRST_PRESS)
+# define is_capslock_actve(v)		((v & CAPS_LOCK_ACTIVE) == CAPS_LOCK_ACTIVE)
 
 	/*STRUCTURES & VARIABLES*/
 
