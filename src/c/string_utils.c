@@ -106,3 +106,17 @@ void	*memmove(void *dest, const void *src, size_t n)
 	}
 	return (dest);
 }
+
+uint8_t	isalpha(uint8_t c) {
+	return ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'));
+}
+
+uint8_t	toupper(uint8_t c) {
+	if (c >= 'a' && c <= 'z')
+		return (c - 32);
+	return (c);
+}
+
+uint8_t	isascii(uint8_t c) {
+	return c >= 0 && c <= 127;
+}

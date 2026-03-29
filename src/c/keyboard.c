@@ -1,4 +1,5 @@
 #include <inc/kernel.h>
+#include <inc/strings.h>
 
 static	char scancode_to_ascii_basic[216] = {0};
 static	char scancode_to_ascii_extended[216] = {0};
@@ -61,10 +62,13 @@ void	init_ascii_basic(char* scancode_to_ascii_basic) {
 	scancode_to_ascii_basic[0x37] =  0;
 	scancode_to_ascii_basic[0x38] =  0;
 	scancode_to_ascii_basic[0x39] =  ' ';
-	scancode_to_ascii_basic[0x3a] =  PC_CAPS_LOCK;
+	scancode_to_ascii_basic[0x3a] =  0;
 	scancode_to_ascii_basic[0x3b] =  PC_F1;
 	scancode_to_ascii_basic[0x3c] =  PC_F2;
 	scancode_to_ascii_basic[0x3d] =  PC_F3;
+	scancode_to_ascii_basic[0xaa] =	 0;
+	scancode_to_ascii_basic[0xb6] =	 0;
+	scancode_to_ascii_basic[0xba] =	 0;
 }
 
 void	init_ascii_extended(char* scancode_to_ascii_extended) {
@@ -124,7 +128,8 @@ void	handle_basic_input(uint8_t c) {
 				execute_command();
 				break;
 			default:
-				insert_char(c);
+				if (isascii(c))
+					insert_char(c);
 				break;
 		}
 	}
@@ -139,7 +144,9 @@ void	handle_extended_input(uint8_t c) {
 }
 
 void	handle_keyboard() {
-	static uint8_t extended_byte = false;
+	static uint8_t	extended_byte = false;
+	static uint8_t	caps_lock = 0;
+	static uint8_t	shift = 0;
 
 	init_ascii_basic(scancode_to_ascii_basic);
 	init_ascii_extended(scancode_to_ascii_extended);
@@ -159,6 +166,29 @@ void	handle_keyboard() {
 			uint8_t	c = (extended_byte)
 				? scancode_to_ascii_extended[key]
 				: scancode_to_ascii_basic[key];
+			// press and disabled == activate and set first_capslock_press
+			// press and enabled == do nothing
+			// release and disabled == do nothing and disable first_capslock_press
+			// release and enabled AND !first_press == desactivate
+			if (key == PC_CAPS_LOCK && caps_lock == 0) {
+				caps_lock = CAPS_LOCK_ACTIVE | CAPS_FIRST_PRESS;
+			} else if (key == PC_CAPS_LOCK_RELEASE) {
+				if (first_capslock_press(caps_lock))
+					caps_lock = CAPS_LOCK_ACTIVE;
+				else
+					caps_lock = 0;
+			} else if (key == PC_LSHIFT)
+				shift |= LEFT_SHIFT_PRESS;
+			else if (key == PC_RSHIFT)
+				shift |= RIGHT_SHIFT_PRESS;
+			else if (key == PC_LSHIFT_RELEASE)
+				shift &= RIGHT_SHIFT_PRESS;
+			else if (key == PC_RSHIFT_RELEASE)
+				shift &= LEFT_SHIFT_PRESS;
+			else if ((is_capslock_actve(caps_lock) ^ (shift != 0)) == 1) {
+				// if capslock or shift are enabled but not both
+				c = toupper(c);
+			}
 			if (extended_byte) {
 				if (c) {
 					handle_extended_input(c);
