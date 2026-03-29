@@ -8,3 +8,14 @@ services:
       - .:/usr/src
     command: ["utils/setup.sh"]
     working_dir: "/usr/src"
+
+  kfs_build:
+    volumes:
+      - .:/volumes
+    build:
+      context: .
+      x-bake:
+        platforms:
+          - linux/386
+    environment:
+      - DEBUG=${DEBUG}

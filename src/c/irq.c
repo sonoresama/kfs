@@ -1,0 +1,47 @@
+#include <inc/kernel.h>
+
+//Send an EOI signal to the PIC
+void pic_send_eoi(uint8_t irq) {
+	if(irq >= 8)
+		outb(PIC_SLAVE_COMMAND, PIC_EOI);
+	outb(PIC_MASTER_COMMAND,PIC_EOI);
+}
+
+void	set_only_keyboard_irq_mask() {
+	outb(PIC_MASTER_DATA, 0xFD);
+	outb(PIC_SLAVE_DATA, 0xFF);
+}
+
+//Initialise PIC and remaps IRQs to available IDT entries
+void pic_remap()
+{
+		//Init command (0x11)
+	outb(PIC_MASTER_COMMAND, 0x11);
+	outb(PIC_SLAVE_COMMAND, 0x11);
+			//ICW2 -> vector offset (remapping IRQs 0-8 to 0x20-0x27 for master and IRQs 9-15 to 0x28-0x2f for slave)
+	outb(PIC_MASTER_DATA, 0x20);
+	outb(PIC_SLAVE_DATA, 0x28);
+			//ICW3 -> Setting up cascade for master/slave
+	outb(PIC_MASTER_DATA, 0x04);
+	outb(PIC_SLAVE_DATA, 0x02);
+			//ICW4 -> Env
+	outb(PIC_MASTER_DATA, 0x01);
+	outb(PIC_SLAVE_DATA, 0x01);
+			//Unmask PICs
+	outb(PIC_MASTER_DATA, 0x0);
+	outb(PIC_SLAVE_DATA, 0x0);
+
+	set_only_keyboard_irq_mask();
+}
+
+void	irq_handler(regs_t	*esp) {
+	switch (esp->int_no) {
+		case 33:
+			handle_keyboard();
+			break;
+		default:
+			printk("IRQ - default\n");
+			break;
+	}
+	pic_send_eoi(esp->int_no - 32);
+}

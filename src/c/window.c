@@ -1,12 +1,16 @@
 #include <inc/kernel.h>
+#include <inc/strings.h>
 
 static uint16_t				w1_buffer[WINDOW_BUFFER_SIZE] = {0};
 static uint16_t				w2_buffer[WINDOW_BUFFER_SIZE] = {0};
 static uint16_t				w3_buffer[WINDOW_BUFFER_SIZE] = {0};
+static char					w1_history_buffer[HISTORY_BUFFER_SIZE] = {0};
+static char					w2_history_buffer[HISTORY_BUFFER_SIZE] = {0};
+static char					w3_history_buffer[HISTORY_BUFFER_SIZE] = {0};
 static struct s_window		windows[3] = {
-	{ w1_buffer, 0, HEADER_SIZE, __vga_attr__(VGA_DARK_GRAY, VGA_WHITE), 0, 0, 0, 0 },
-	{ w2_buffer, 0, HEADER_SIZE, __vga_attr__(VGA_DARK_GRAY, VGA_YELLOW), 0, 0, 1, 0 },
-	{ w3_buffer, 0, HEADER_SIZE, __vga_attr__(VGA_DARK_GRAY, VGA_GREEN), 0, 0, 2, 0 }
+	{ w1_buffer, 0, HEADER_SIZE, __vga_attr__(VGA_DARK_GRAY, VGA_WHITE), 0, 0, 0, 0, w1_history_buffer, 0, USHRT_MAX },
+	{ w2_buffer, 0, HEADER_SIZE, __vga_attr__(VGA_DARK_GRAY, VGA_YELLOW), 0, 0, 1, 0, w2_history_buffer, 0, USHRT_MAX },
+	{ w3_buffer, 0, HEADER_SIZE, __vga_attr__(VGA_DARK_GRAY, VGA_GREEN), 0, 0, 2, 0, w3_history_buffer, 0, USHRT_MAX }
 };
 
 void	print_header(char *str, char attr) {
@@ -40,7 +44,7 @@ void	refresh_window() {
 		uint16_t c;
 		for (int i = 0; i < VGA_COLUMNS * VGA_ROWS; i++) {
 			c = vga.window->w_buffer[i + vga.window->offset * VGA_COLUMNS];
-			if (( c & 0x00FF ) == '\n' || ( c & 0x00FF ) == '\r')
+			if (__get_char__(c) == '\n' || __get_char__(c) == '\r')
 				vga.v_buffer[i] = (c & 0xFF00) | 0;
 			else
 				vga.v_buffer[i] = c;

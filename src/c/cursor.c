@@ -1,14 +1,5 @@
 #include <inc/kernel.h>
 
-static inline uint8_t	outb(uint16_t port, uint8_t value) {
-	__asm__ volatile (
-			"outb %b0, %w1"
-			:
-			: "a"(value), "Nd"(port)
-			: "memory"
-		);
-}
-
 void	cursor_update () {
 	uint16_t pos = get_v_buffer_pos();
 	outb(0x3D4, 0x0F);

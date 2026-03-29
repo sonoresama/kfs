@@ -9,6 +9,48 @@
 #include <inc/multiboot.h>
 
 	/*DEFINES*/
+//GDT - Stack parameters
+#define	STACK_SIZE			(256 * 1024)	//(256Kb stack)
+
+//GDT - Access byte
+#define ACCESS_PRESENT(x) 	(x << 7)
+#define ACCESS_DPL(x)		(x << 5)
+#define ACCESS_SYSTEM(x)	(x << 4)
+#define ACCESS_EXEC(x)		(x << 3)
+#define ACCESS_DC(x)		(x << 2)		//If set and exec not set (ie data segment), expand-down
+#define ACCESS_RW(x)		(x << 1)		//If set, read-write
+#define ACCESS_ACCESSED(x) 	(x << 0)		//Set by hardware --> set to 0
+
+//GDT - Flags
+#define FLAG_GRAN(x)		(x << 3)
+#define FLAG_DB(x)			(x << 2)		//Should be set in 32-bits
+#define FLAG_LONG(x)		(x << 1)		//Set Long mode -> set to 0
+#define FLAG_AVL(x)			(x << 0)		//For software use -> set to 0
+
+//GDT - Segments access bytes
+#define ACCESS_KERNEL_CODE	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(0) | ACCESS_SYSTEM(1) | \
+							ACCESS_EXEC(1) | ACCESS_DC(0) | ACCESS_RW(0) | ACCESS_ACCESSED(0))
+#define ACCESS_KERNEL_DATA	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(0) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(0) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+#define ACCESS_KERNEL_STACK \
+							(ACCESS_PRESENT(1) | ACCESS_DPL(0) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(1) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+#define ACCESS_USER_CODE	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(3) | ACCESS_SYSTEM(1) | \
+							ACCESS_EXEC(1) | ACCESS_DC(0) | ACCESS_RW(0) | ACCESS_ACCESSED(0))
+#define ACCESS_USER_DATA	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(3) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(0) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+#define ACCESS_USER_STACK	\
+							(ACCESS_PRESENT(1) | ACCESS_DPL(3) | ACCESS_SYSTEM(1) | \
+	 						ACCESS_EXEC(0) | ACCESS_DC(1) | ACCESS_RW(1) | ACCESS_ACCESSED(0))
+
+//GDT - Default flags
+#define	DEFAULT_FLAGS		(FLAG_GRAN(1) | FLAG_DB(1) | FLAG_LONG(0) | FLAG_AVL(0))
+#define STACK_FLAGS			(FLAG_GRAN(0) | FLAG_DB(1) | FLAG_GRAN(0) | FLAG_GRAN(0)) //This define bytes granularity
+
 //VGA parameters
 # define VGA_BUFFER				0xB8000
 # define VGA_COLUMNS			80
@@ -36,13 +78,26 @@
 # define PC_ARROW_DOWN			2
 # define PC_ARROW_LEFT			3
 # define PC_ARROW_RIGHT			4
-# define PC_STATUS_PORT			0x64
-# define PC_DATA_PORT			0x60
+# define PC_KB_STATUS_PORT		0x64
+# define PC_KB_DATA_PORT		0x60
 # define PC_ESC					0x1b
 # define PC_CAPS_LOCK			0x3a
 # define PC_F1					0x3b
 # define PC_F2					0x3c
 # define PC_F3					0x3d
+
+//PIC Interrupts
+#define	PIC_MASTER_COMMAND		0x20
+#define	PIC_MASTER_DATA			0x21
+#define	PIC_MASTER_OFFSET		0x20
+#define	PIC_SLAVE_COMMAND		0xA0
+#define	PIC_SLAVE_DATA			0xA1
+#define	PIC_SLAVE_OFFSET		0x28
+#define	PIC_EOI					0x20
+
+//General Interrupts
+#define TYPE_INTERRUPT			0x8E
+#define TYPE_TRAP				0x8F
 
 //Utility macros
 # define __vga_attr__(bg, fg)	(bg << 4 | fg) /*sets the attribute (background and foreground) of a vga buffer pixel*/
@@ -53,7 +108,8 @@
 //Window parameters
 # define PROMPT					">> "
 # define HEADER_SIZE			1 /*Size of the window header*/
-# define WINDOW_BUFFER_SIZE		VGA_COLUMNS * VGA_ROWS * 4
+# define WINDOW_BUFFER_SIZE		VGA_BUFFER_SIZE * 20
+# define HISTORY_BUFFER_SIZE	WINDOW_BUFFER_SIZE
 # define VIM_INSERT				0
 # define VIM_NORMAL				1
 
@@ -70,6 +126,9 @@
 # define	KERN_CONT			KERN_SOH "c"
 /*# define	KERN_DEBUG		"7"*/
 
+// Limts
+# define	USHRT_MAX			65535
+
 # define pr_fmt(fmt) 			fmt
 # define pr_emerg(fmt, ...)		printk(KERN_EMERGE pr_fmt(fmt), __VA_ARGS__)
 # define pr_alert(fmt, ...)		printk(KERN_ALERT pr_fmt(fmt), __VA_ARGS__)
@@ -83,7 +142,16 @@
 # define CURRENT_LOG_LEVEL		4
 # define RING_BUFFER_SIZE		8192
 
-	/*STRUCTURES*/
+	/*STRUCTURES & VARIABLES*/
+
+/*This structure holds the state of the program that created the INT that is push to the stack before calling exception handler (see isr.asm)*/
+typedef struct {
+    uint32_t gs, fs, es, ds;								/* pushed the segs last */
+    uint32_t edi, esi, ebp, esp, ebx, edx, ecx, eax;		/* pushed by 'pusha' */
+    uint32_t int_no, err_code;								/* pushed by the the isr function */
+    uint32_t eip, cs, eflags, useresp, ss;					/* pushed by the processor automatically */ 
+}	regs_t;
+
 struct s_window {
 	uint16_t*			w_buffer;
 	uint16_t			cursor_xpos;
@@ -94,6 +162,9 @@ struct s_window {
 	int					num;
 	uint16_t			start_line;
 	//char				ring_buffer[RING_BUFFER_SIZE];
+	char				*history_buffer;
+	uint16_t			history_last_index;
+	uint16_t			history_current_index;
 };
 
 struct s_vga {
@@ -106,12 +177,20 @@ struct s_vga {
 
 extern struct s_vga vga; /*This is the global variable that will be used in the program. La variable est definie dans 'kernel_main.c'*/
 
-	/*FUNCTIONS*/
+	/*FUNCTIONS PROTOTYPE*/
 //kernel_main.c
 void		kernel_main(multiboot_info_t *multiboot);
 
 //gdt.c
 uint32_t	init_gdt(multiboot_info_t *multiboot);
+multiboot_memory_map_t	*get_mem_available(multiboot_info_t *multiboot);
+
+//idt.c
+void		init_idt();
+
+//irq.c
+void		pic_remap();
+void		pic_send_eoi(uint8_t irq);
 
 //window.c
 void		load_window(int	num);
@@ -122,9 +201,9 @@ void		delete_char();
 void		scroll_down();
 void		scroll_up();
 void		new_line();
+void		set_header();
 
 //utils.c
-size_t		strlen(char* str);
 uint16_t	get_v_buffer_pos();
 uint16_t	get_w_buffer_pos();
 uint16_t 	get_end_of_line();
@@ -136,11 +215,10 @@ size_t		put_unsigned_nbr(unsigned int nbr);
 size_t		put_nbr_hexa(unsigned int n, char *base);
 size_t		put_adress(void *ptr);
 size_t		min(size_t a, size_t b);
-void		write(char *str, size_t len);
+void		write(const char *str, size_t len);
 int			printk(const char *fmt, ...);
-char		strcmp(const char *str1, const char *str2);
-char		strncmp(const char *str1, const char *str2, size_t n);
-char		*to_string(char *output, const uint16_t *buffer, size_t length);
+void		print_stack(char *args);
+uint32_t	atoi(const char *nptr);
 
 //cursos.c
 void		cursor_update ();
@@ -155,8 +233,36 @@ void		handle_keyboard();
 
 //shell.c
 void		execute_command(void);
+void		history_up(void);
+void		history_down(void);
 
 //boot.asm
 void		reboot(void);
+
+	/*INLINE FUNCTIONS*/
+static inline uint8_t	inb(uint16_t port) {
+	uint8_t	result;
+	__asm__ volatile (
+			"inb %1, %0"
+			: "=r"(result)
+			: "Nd" (port)
+			: "memory"
+		);
+	return result;
+}
+
+static void	outb(uint16_t port, uint8_t value) {
+	__asm__ volatile (
+			"outb %b0, %w1"
+			:
+			: "a"(value), "Nd"(port)
+			: "memory"
+		);
+}
+
+static inline void io_wait(void)
+{
+    outb(0x80, 0);
+}
 
 #endif

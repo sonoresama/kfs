@@ -1,16 +1,7 @@
 #include <inc/kernel.h>
 
-/*Util functions in asm that check value in a specific port*/
-static inline uint8_t	inb(uint16_t port) {
-	uint8_t	result;
-	__asm__ volatile (
-			"inb %1, %0"
-			: "=r"(result)
-			: "Nd" (port)
-			: "memory"
-		);
-	return result;
-}
+static	char scancode_to_ascii_basic[216] = {0};
+static	char scancode_to_ascii_extended[216] = {0};
 
 void	init_ascii_basic(char* scancode_to_ascii_basic) {
 	scancode_to_ascii_basic[0x01] =  PC_ESC;
@@ -129,15 +120,10 @@ void	handle_basic_input(uint8_t c) {
 			case PC_ESC:
 				vga.vim_mode = VIM_NORMAL;
 				break;
-			case '\t':
-				break;
 			case '\n':
 				execute_command();
 				break;
 			default:
-				if (vga.v_buffer_ypos >= VGA_ROWS - 1 && vga.window->max_offset >= VGA_ROWS && vga.window->max_offset == vga.window->offset) {
-					break;
-				}
 				insert_char(c);
 				break;
 		}
@@ -145,46 +131,42 @@ void	handle_basic_input(uint8_t c) {
 }
 
 void	handle_extended_input(uint8_t c) {
+	if (c == PC_ARROW_UP)
+		return (history_up());
+	if (c == PC_ARROW_DOWN)
+		return (history_down());
 	cursor_movement(c);
 }
 
-/*Main loop that polls constantly the pc_status_port to check for keyboard input*/
 void	handle_keyboard() {
-	char scancode_to_ascii_basic[216] = {0};
-	init_ascii_basic(scancode_to_ascii_basic);
+	static uint8_t extended_byte = false;
 
-	char scancode_to_ascii_extended[216] = {0};
+	init_ascii_basic(scancode_to_ascii_basic);
 	init_ascii_extended(scancode_to_ascii_extended);
 
-	uint8_t	status;
 	uint8_t key;
-	bool	extended_byte = false;
-	while (true) {
-		status = inb(PC_STATUS_PORT);
-		if (status & 1) {
-			key = inb(PC_DATA_PORT);
-			switch ( key ) {
-				case 0xE0:
-					extended_byte = true;
-					break;
-				default:
-					if (key > 215)
-					{
-						extended_byte = false;
-						break;
-					}
-					uint8_t	c = (extended_byte)
-						? scancode_to_ascii_extended[key]
-						: scancode_to_ascii_basic[key];
-					if (extended_byte) {
-						if (c)
-							handle_extended_input(c);
-						extended_byte = false;
-					}
-					else if (c) {
-						handle_basic_input(c);
-					}
+	key = inb(PC_KB_DATA_PORT);
+	switch ( key ) {
+		case 0xE0:
+			extended_byte = true;
+			break;
+		default:
+			if (key > 215)
+			{
+				extended_byte = false;
+				break;
 			}
-		}
+			uint8_t	c = (extended_byte)
+				? scancode_to_ascii_extended[key]
+				: scancode_to_ascii_basic[key];
+			if (extended_byte) {
+				if (c) {
+					handle_extended_input(c);
+				}
+				extended_byte = false;
+			}
+			else if (c) {
+				handle_basic_input(c);
+			}
 	}
 }
