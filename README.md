@@ -33,3 +33,4 @@ The interface is based on **VIM**. Therefore, by default you enter in **insert m
 	- `stack <n>`:      Display `n` elements in the stack.
 	- `window <n>`:     Change to window `n` (between 1 and 3)
 	- `echo [...args]`: Print each `args` separated by one space with new line at the end
+	- `panic`:          Simulate kernel panic

@@ -319,6 +319,13 @@ void	echo_command(const char *arg, uint16_t size)
 	write("\n", 1);
 }
 
+void	panic_command(const char *a, uint16_t s)
+{
+	(void) a;
+	(void) s;
+	panic();
+}
+
 void	help_command(const char *a, uint16_t s)
 {
 	(void) a;
@@ -334,6 +341,7 @@ void	help_command(const char *a, uint16_t s)
 	printk("- stack <n>:      Display n elements in the stack.\n");
 	printk("- window <n>:     Change to window n (between 1 and 3)\n");
 	printk("- echo [...args]: Print each args separated by one space with new line\n");
+	printk("- panic:          Simulate kernel panic\n");
 }
 
 /**
@@ -375,6 +383,7 @@ void	execute_command(void)
 		"window",
 		"echo",
 		"help",
+		"panic",
 		NULL
 	};
 	void	(*commands_list_functions[])(const char *, uint16_t) = {
@@ -387,6 +396,7 @@ void	execute_command(void)
 		change_window,
 		echo_command,
 		help_command,
+		panic_command,
 		NULL
 	};
 

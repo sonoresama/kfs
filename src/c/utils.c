@@ -156,6 +156,12 @@ uint32_t	atoi(const char *nptr)
 	return (resultat * neg);
 }
 
+void	print_n_stack(int arg_size) {
+	for (int i = 0; i < arg_size; i++) {
+		printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
+	}
+}
+
 void	print_stack(char *args) {
 	int	arg_size = -1;
 	int	i;
@@ -183,9 +189,7 @@ void	print_stack(char *args) {
 		printk("Cannot manage negative number\n");
 		return;
 	}
-	for (int i = 0; i < arg_size; i++) {
-		printk("(%p): %x [%i]\n", &i + i, (uint32_t)*(&i + i), (uint32_t)*(&i + i));
-	}
+	print_n_stack(arg_size);
 }
 
 multiboot_memory_map_t	*get_mem_available(multiboot_info_t *multiboot) {

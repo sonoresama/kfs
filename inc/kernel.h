@@ -230,6 +230,7 @@ size_t		min(size_t a, size_t b);
 void		write(const char *str, size_t len);
 int			printk(const char *fmt, ...);
 void		print_stack(char *args);
+void		print_n_stack(int arg_size);
 uint32_t	atoi(const char *nptr);
 
 //cursos.c
@@ -250,6 +251,9 @@ void		history_down(void);
 
 //boot.asm
 void		reboot(void);
+
+//panic.asm
+void		panic(void);
 
 	/*INLINE FUNCTIONS*/
 static inline uint8_t	inb(uint16_t port) {
