@@ -66,8 +66,8 @@ void	history_up(void) {
 	// Set cursor to the start of the line
 	if (start_index != vga_index)
 	{
-		for (; vga_index != start_index; vga_index--)
-			cursor_move_left_raw();
+		vga.v_buffer_xpos = start_index % VGA_COLUMNS;
+		vga.v_buffer_ypos = start_index / VGA_COLUMNS;
 		cursor_update();
 		return ;
 	}
@@ -89,7 +89,7 @@ void	history_up(void) {
 		uint16_t	*window_buffer = vga.window->w_buffer + get_w_buffer_pos();
 		while (i + history_line_size < current_line_size)
 		{
-			vga_buffer[i] = __vga_entry__(' ', vga.window->attr);
+			vga_buffer[i] = __vga_entry__(0, vga.window->attr);
 			window_buffer[i] = __vga_entry__(0, vga.window->attr);
 			i++;
 		}
@@ -134,6 +134,10 @@ void	history_down(void) {
 	// go to the end of the next word, reach the \0,
 	// if the char + 1 is a \0 we cannot go further
 	uint16_t	i = vga.window->history_current_index;
+	// if i = -1 (so we reach the top of the history)
+	// start at the first char of the current prompt.
+	if (i == USHRT_MAX)
+		i = 0;
 	while (i < HISTORY_BUFFER_SIZE && vga.window->history_buffer[i])
 		i++;
 	// no word further
@@ -159,7 +163,7 @@ void	history_down(void) {
 		uint16_t	*window_buffer = vga.window->w_buffer + get_w_buffer_pos();
 		while (i + history_line_size < current_line_size)
 		{
-			vga_buffer[i] = __vga_entry__(' ', vga.window->attr);
+			vga_buffer[i] = __vga_entry__(0, vga.window->attr);
 			window_buffer[i] = __vga_entry__(0, vga.window->attr);
 			i++;
 		}

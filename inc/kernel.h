@@ -227,8 +227,6 @@ void		cursor_move_up();
 void		cursor_move_down();
 void		cursor_move_left();
 void		cursor_move_right();
-void		cursor_move_left_raw();
-void		cursor_move_right_raw();
 
 //keyboard.c
 void		handle_keyboard();
