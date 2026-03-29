@@ -23,7 +23,7 @@ ASM_FLAGS = -felf32
 	   
 ASM_SRC_DIR = src/asm/
 	    
-ASM_SRCS = boot.asm load_gdt.asm load_idt.asm isr.asm reboot.asm
+ASM_SRCS = boot.asm load_gdt.asm load_idt.asm isr.asm reboot.asm panic.asm
 		 
 ASM_OBJS = $(patsubst %.asm,$(OBJ_DIR)%.o,$(ASM_SRCS))
 
