@@ -203,14 +203,43 @@ void	reboot_command(const char *s, uint16_t size)
 	reboot();
 }
 
-void	history_command(const char *s, uint16_t size)
+/**
+ * The history command will display the history of if `-c` argument is encountered, it'll clear the history
+ * parsed = 0 => in argument ([^\s])
+ * parsed = 1 => - encountered
+ * parsed = 2 => c encountered
+ * parsed = 3 => space encountered
+ */
+void	history_command(const char *args, uint16_t size)
 {
 	char		*buffer;
-	uint16_t	i;
 	int			printed;
+	uint16_t	i;
+	uint8_t		parsed;
 
-	(void) s;
-	(void) size;
+	i = 0;
+	parsed = 3;
+	while (i < size && args[i])
+	{
+		if (args[i] == '-' && parsed == 3)
+			parsed = 1;
+		else if (args[i] == 'c' && parsed == 1)
+			parsed = 2;
+		else if ((args[i] == ' ' || args[i] == '\n') && parsed == 2)
+			break;
+		else if (args[i] == ' ')
+			parsed = 3;
+		else
+			parsed = 0;
+		i++;
+	}
+
+	if (parsed == 2)
+	{
+		clear_history();
+		printk("History is cleared!\n");
+	}
+
 	buffer = vga.window->history_buffer;
 	i = 0;
 	while (i < HISTORY_BUFFER_SIZE)
@@ -300,7 +329,7 @@ void	help_command(const char *a, uint16_t s)
 	printk("- halt:           Send hlt instruction to the CPU\n");
 	printk("- reboot:         Reboot the computer\n");
 	printk("- clear:          Clear the current window\n");
-	printk("- history:        Display the shell history\n");
+	printk("- history [-c]:   Display or clear the shell history\n");
 	printk("- div0:           Try to make a division by 0 (IDT)\n");
 	printk("- stack <n>:      Display n elements in the stack.\n");
 	printk("- window <n>:     Change to window n (between 1 and 3)\n");
