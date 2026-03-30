@@ -19,6 +19,8 @@ I built a gcc cross compiler for my system using the [OSDev tutorial](https://wi
 If you have all the prerequisite installed, you can just run ```make``` to build and run the kernel in Qemu.
 The interface is based on **VIM**. Therefore, by default you enter in **insert mode**. In this mode you can type anything and move from right to left using the LEFT and RIGHT arrows. When you press ESC, you enter **normal mode*. In this mode, you can navigate through left to right using h and l, and you can scroll up and down using k and j. Typing i will put you back in insert mode.
 
+Max 79 characters per line since it's for the moment useless to write a command that is longer than a line (don't worry, it'll be quickly changed).
+
 ## Shell commands and feature
 
 - You can use caps lock and shift

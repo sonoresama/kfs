@@ -128,6 +128,10 @@ void	delete_char() {
 void	insert_char(uint8_t c) {
 	uint16_t	eof = get_end_of_line();
 	uint16_t	pos = get_v_buffer_pos();
+
+	if (vga.v_buffer_xpos + eof - pos > 78)
+		return ;
+
 	uint16_t	offset = vga.window->offset * VGA_COLUMNS;
 	for (; eof != pos; eof--) {
 		vga.v_buffer[eof] = vga.v_buffer[eof - 1];
