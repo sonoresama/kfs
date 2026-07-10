@@ -1,4 +1,4 @@
-# KFS-2
+# KFS
 
 This small kernel project is the second one of the Kernel From Scratch serie. The goal is to create a simple kernel that can be booted with grub and has basic graphic interface (print characters, handle multiple windows, colors). Also, it should now have a GDT with the kernel code, stack and data space, and user code, stack and data space in different segment. Since we're using flat model, the managment is pretty easy. It also include an IDT to avoid pulling keyboard events, and with some basic IRQs to handle errors. Finally, we develop a micro shell with some little interaction.
 
